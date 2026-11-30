@@ -39,7 +39,7 @@ file at `root/foo/bar` is installed as `/foo/bar`.
 | `/etc/mlab-node/locate/verify.pub`                    | Locate token verification key                                            |
 | `/etc/mlab-node/node.env`                             | node configuration (non-secret), generated from the debconf answers      |
 | `/run/mlab-node/metadata/`                            | run-time M-Lab node metadata                                             |
-| `/run/mlab-node/registration/private/`                | service-account credentials                                              |
+| `/run/mlab-node/registration/private/`                | GCS credentials (workload identity configuration, short-lived token)     |
 | `/run/mlab-node/registration/shared/`                 | registration data shared with measurement services                       |
 | `/run/mlab-node/sockets/ndt/events/sock`              | Unix socket emitting NDT test-started/test-finished events               |
 | `/run/mlab-node/sockets/ndt/uuid-annotator/sock`      | Unix socket with which uuid-annotator answers IP annotation queries      |
