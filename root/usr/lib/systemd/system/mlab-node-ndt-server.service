@@ -17,9 +17,14 @@ Type=exec
 EnvironmentFile=/etc/mlab-node/node.env
 # ORGANIZATION, derived from the registration by register-ready.
 EnvironmentFile=/run/mlab-node/metadata/registration.env
-# INTERFACE_MAXRATE, derived from UPLINK by register-ready. Listed after
-# node.env so it wins over a leftover assignment there.
-EnvironmentFile=/run/mlab-node/metadata/maxrate.env
+# INTERFACE_MAXRATE, derived from UPLINK by the ExecStartPre below. Listed
+# after node.env so it wins over a leftover assignment there. Optional ("-"):
+# the file does not exist yet when the environment is loaded for ExecStartPre.
+EnvironmentFile=-/run/mlab-node/maxrate.env
+# "+": run as root, outside this unit's sandbox, to write under /run/mlab-node.
+# An unusable UPLINK fails here, so the reason is in this unit's journal and
+# ndt-server is not started.
+ExecStartPre=+/usr/libexec/mlab-node/write-maxrate-env
 # Clear any stale tcpinfo socket left by a previous instance before binding.
 ExecStartPre=/bin/rm -f /run/mlab-node/sockets/ndt/events/sock
 ExecStart=/usr/libexec/mlab-node/ndt-server \

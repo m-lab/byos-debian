@@ -5,16 +5,15 @@
 # congestion on the uplink. The headroom left for them is 30% of the uplink,
 # but never more than 3 Gbit/s: 1g -> 700m, 10g -> 7g, 40g -> 37g.
 #
-# Runs from mlab-node-register-ready.service on every start of the stack
-# (after registration succeeded), so
-# the rate always follows the UPLINK in /etc/mlab-node/node.env, however that
-# was set (installer, dpkg-reconfigure or a hand edit).
+# Runs as root from mlab-node-ndt-server.service (ExecStartPre) on every start
+# of ndt-server, so the rate always follows the UPLINK in
+# /etc/mlab-node/node.env, however that was set (installer, dpkg-reconfigure
+# or a hand edit). A failure here keeps ndt-server from starting. The file
+# goes in /run/mlab-node, which only root can write: as root, never write
+# into a directory a service user owns.
 set -eu
 
-OUT=/run/mlab-node/metadata/maxrate.env
-# Never leave a rate derived from an earlier UPLINK behind: without the file
-# ndt-server does not start, which is the right outcome for a bad UPLINK.
-rm -f "${OUT}"
+OUT=/run/mlab-node/maxrate.env
 
 uplink=${UPLINK:-}
 n=${uplink%g}

@@ -96,9 +96,9 @@ jobs:
           echo "Depends: $(dpkg-deb -f ../mlab-node_*.deb Depends)"
           grep -qx 'IATA=oma' /etc/mlab-node/node.env
           grep -qx 'UPLINK=10g' /etc/mlab-node/node.env
-          ! grep -q INTERFACE_MAXRATE /etc/mlab-node/node.env
+          if grep -q INTERFACE_MAXRATE /etc/mlab-node/node.env; then exit 1; fi
           env "$(grep '^UPLINK=' /etc/mlab-node/node.env)" /usr/libexec/mlab-node/write-maxrate-env
-          grep -qx 'INTERFACE_MAXRATE=7000000000' /run/mlab-node/metadata/maxrate.env
+          grep -qx 'INTERFACE_MAXRATE=7000000000' /run/mlab-node/maxrate.env
           test "$(stat -c %a /etc/mlab-node/api-key.env)" = 600
           apt-config dump | grep -q 'Unattended-Upgrade::Origins-Pattern:: "origin=mlab-node,label=mlab-node";'
           sed -n '/^[A-Z]/p' /etc/mlab-node/node.env
