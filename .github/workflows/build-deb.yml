@@ -3,13 +3,13 @@
 # Every push/PR builds the amd64 .deb inside a debian:bookworm container (the
 # oldest supported target: its glibc sets the package's libc6 floor, so the
 # .deb installs on bookworm and anything newer) and uploads it as a CI
-# artifact. Pushing a v* tag additionally creates a GitHub Release with the
-# .deb attached, versioned from the tag.
+# artifact. Publishing a GitHub Release additionally attaches the .deb to it,
+# versioned from the release's tag.
 #
 # Publishing follows M-Lab's project tiers: pushes to main upload the ~dev
 # snapshot to the mlab-staging Artifact Registry APT repository, which the
 # staging autonode-deb VM tracks; manual dispatches upload it to mlab-sandbox
-# instead; v* tags upload the release to mlab-autojoin. Branches under test
+# instead; published releases upload to mlab-autojoin. Branches under test
 # reach the sandbox VM through Cloud Build (.build/cloudbuild.yaml), not APT.
 # Authentication goes through m-lab's shared GitHub Workload Identity pool,
 # bound directly to this repository on each APT repository (no service account
@@ -24,7 +24,8 @@ on:
   pull_request:
   push:
     branches: [main]
-    tags: ['v*']
+  release:
+    types: [published]
   workflow_dispatch:
 
 # Never cancel main or tag runs: their publish jobs have side effects.
@@ -57,14 +58,16 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      # Tag builds get the tag as their version; anything else gets a
-      # ~dev.<run>.g<sha> suffix, which sorts before the plain version so
-      # snapshots upgrade cleanly to the eventual release.
+      # Release builds get the release's tag as their version; anything else
+      # gets a ~dev.<run>.g<sha> suffix, which sorts before the plain version
+      # so snapshots upgrade cleanly to the eventual release.
       - name: Set package version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
-            dch -b --newversion "${GITHUB_REF_NAME#v}" \
-              --distribution unstable "Release ${GITHUB_REF_NAME}."
+          if [ "${GITHUB_EVENT_NAME}" = "release" ]; then
+            dch -b --newversion "${TAG#v}" \
+              --distribution unstable "Release ${TAG}."
           else
             base="$(dpkg-parsechangelog -SVersion)"
             dch -b --newversion "${base}~dev.${GITHUB_RUN_NUMBER}.g${GITHUB_SHA::7}" \
@@ -112,8 +115,10 @@ jobs:
           retention-days: 1
 
   release:
-    # Same guard as publish-stable: only v* tag pushes create a release.
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    # Same guard as publish-stable. The release already exists (publishing it
+    # is the trigger), so this only attaches the .deb; --clobber keeps re-runs
+    # from failing on an asset uploaded by an earlier attempt.
+    if: github.event_name == 'release'
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -125,14 +130,13 @@ jobs:
           merge-multiple: true
           path: dist
 
-      - name: Create GitHub Release
+      - name: Upload to the release
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
         run: |
-          gh release create "${GITHUB_REF_NAME}" dist/*.deb \
-            --repo "${GITHUB_REPOSITORY}" \
-            --title "${GITHUB_REF_NAME}" \
-            --generate-notes
+          gh release upload "${TAG}" dist/*.deb --clobber \
+            --repo "${GITHUB_REPOSITORY}"
 
   publish-snapshot:
     if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
@@ -165,10 +169,10 @@ jobs:
         run: .build/apt-publish.sh "${PROJECT}" dist/*.deb
 
   publish-stable:
-    # Push events on tags are already filtered to v* above; requiring a push
-    # keeps a workflow_dispatch on an arbitrary tag from publishing a release.
+    # Only a published release reaches production: a tag push alone publishes
+    # nothing, and a workflow_dispatch on a tag goes to sandbox like any other.
     # Releases go to production (mlab-autojoin) only: staging follows main.
-    if: github.event_name == 'push' && github.ref_type == 'tag'
+    if: github.event_name == 'release'
     needs: build
     runs-on: ubuntu-latest
     permissions:

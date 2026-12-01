@@ -104,8 +104,8 @@ CI is the canonical way to build the package: every push runs the
 amd64 in a `debian:bookworm` container and uploads the resulting .deb as a
 workflow artifact. Building on bookworm sets the package's `libc6` floor to
 bookworm's glibc, so the .deb installs on Debian 12 and anything newer.
-Pushing a `v*` tag creates a GitHub Release with the .deb attached;
-production machines should install from Releases.
+Publishing a GitHub Release attaches the .deb to it, versioned from the
+release's tag; production machines should install from Releases.
 
 Local builds work too and use the same script. You'll need
 `dpkg-buildpackage`, debhelper 13.14 or newer (older versions ignore
@@ -273,7 +273,7 @@ CI publishes the package to Artifact Registry APT repositories, one per
 M-Lab project tier, all named `mlab-node` in `us-central1`: pushes to
 `main` upload the `~dev` snapshot to `mlab-staging`, a manual
 `workflow_dispatch` on any branch uploads it to `mlab-sandbox` (the dev
-channel), and `v*` tags upload the release to `mlab-autojoin` (stable). See
+channel), and published GitHub Releases upload to `mlab-autojoin` (stable). See
 the `publish-*` jobs in [`build-deb.yml`](.github/workflows/build-deb.yml)
 and [`.build/apt-publish.sh`](.build/apt-publish.sh). The repositories are
 private for now; a client reads them with `apt-transport-artifact-registry`
