@@ -252,7 +252,12 @@ The stack is meant to run unattended, so nothing in it gives up:
 
 - Every service restarts on its own, indefinitely, when its process exits,
   like a container in a Kubernetes pod. A restart of one service does not stop
-  the others.
+  the others, except heartbeat (below).
+- Heartbeat, which is what makes Locate send clients to the node, runs only
+  while ndt-server, uuid-annotator, traceroute-caller and jostler are all
+  active (`BindsTo=`). Each of them counts as active only after running for 10
+  seconds, so one that fails, even in a start-up crash loop, takes the node
+  out of rotation until it is back; the others keep running.
 - `mlab-node.target` starts any service it finds inactive or failed while the
   target is up (`Upholds=`), for instance after a prerequisite failed at boot.
 - `mlab-node-register-ready.service` is active only while the node holds a

@@ -7,7 +7,8 @@ Documentation=https://github.com/m-lab/byos-debian
 # while the target is up, any component found inactive or failed is started
 # again, e.g. after one of its oneshot prerequisites failed. Together with
 # Restart=always on each component this gives pod semantics: components
-# restart individually and indefinitely, and never take each other down.
+# restart individually and indefinitely, and never take each other down. The
+# one exception is heartbeat, which is bound to the measurement components.
 Upholds=mlab-node-register.service
 Upholds=mlab-node-ndt-server.service
 Upholds=mlab-node-heartbeat.service

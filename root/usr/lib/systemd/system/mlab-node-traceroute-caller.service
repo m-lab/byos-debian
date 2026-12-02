@@ -33,6 +33,10 @@ ExecStart=/usr/libexec/mlab-node/traceroute-caller \
   -anonymize.ip=none \
   -scamper.trace-type=regular \
   -output.format=json
+# Start-up window: the unit only counts as active (and heartbeat, bound to
+# it, only starts) once the process has survived this long. If it exits
+# first, the start fails and Restart= tries again.
+ExecStartPost=/bin/sleep 10
 Restart=always
 RestartSec=5
 

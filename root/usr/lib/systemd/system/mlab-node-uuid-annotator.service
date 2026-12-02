@@ -30,6 +30,10 @@ ExecStart=/usr/libexec/mlab-node/uuid-annotator \
   -siteinfo.url=file:///run/mlab-node/registration/shared/annotation.json \
   -asname.url=file:///usr/share/mlab-node/asnames.ipinfo.csv \
   -hostname=@/run/mlab-node/registration/shared/hostname
+# Start-up window: the unit only counts as active (and heartbeat, bound to
+# it, only starts) once the process has survived this long. If it exits
+# first, the start fails and Restart= tries again.
+ExecStartPost=/bin/sleep 10
 Restart=always
 RestartSec=5
 
