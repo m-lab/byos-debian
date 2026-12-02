@@ -6,10 +6,18 @@ PartOf=mlab-node.target
 # started again (by mlab-node.target) once it is valid.
 BindsTo=mlab-node-register-ready.service
 After=mlab-node-register-ready.service
-# Soft dependency on ndt-server: order after it but do not tear heartbeat
-# down if ndt-server restarts.
-Wants=mlab-node-ndt-server.service
-After=mlab-node-ndt-server.service
+# Bound to every component on the measurement path: heartbeat is what makes
+# Locate send clients here, so it only runs while all of them are active. When
+# one stops or fails, heartbeat is stopped (reporting score 0 on its way out)
+# and mlab-node.target and the components themselves (Upholds=) start it
+# again, which waits for all of them to be active. Each of them only becomes active after surviving its start-up
+# window (ExecStartPost= in its unit), so a component that crash-loops at
+# start-up keeps heartbeat down instead of flapping it.
+BindsTo=mlab-node-ndt-server.service mlab-node-uuid-annotator.service mlab-node-traceroute-caller.service mlab-node-jostler.service
+After=mlab-node-ndt-server.service mlab-node-uuid-annotator.service mlab-node-traceroute-caller.service mlab-node-jostler.service
+# Stopped and started along with the components it is bound to, however often
+# that happens: never hit the start limit and stay down.
+StartLimitIntervalSec=0
 
 [Service]
 Type=exec

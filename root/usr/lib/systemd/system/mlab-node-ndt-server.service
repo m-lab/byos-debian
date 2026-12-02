@@ -11,6 +11,11 @@ Requires=mlab-node-schemas-ndt7.service mlab-node-uuidprefix.service mlab-node-b
 # started again (by mlab-node.target) once it is valid.
 BindsTo=mlab-node-register-ready.service
 After=mlab-node-register-ready.service mlab-node-schemas-ndt7.service mlab-node-uuidprefix.service mlab-node-bbr.service
+# Start heartbeat (which is bound to this unit) whenever this unit becomes
+# active. mlab-node.target upholds heartbeat too, but its attempt is dropped
+# when it collides with a stop job of this unit ("systemctl stop"), and
+# nothing would retry it once this unit is back.
+Upholds=mlab-node-heartbeat.service
 
 [Service]
 Type=exec
@@ -45,6 +50,10 @@ ExecStart=/usr/libexec/mlab-node/ndt-server \
   -token.machine=@/run/mlab-node/registration/shared/hostname \
   -token.verify-key=/etc/mlab-node/locate/verify.pub \
   -ndt7.token.required=true
+# Start-up window: the unit only counts as active (and heartbeat, bound to
+# it, only starts) once the process has survived this long. If it exits
+# first, the start fails and Restart= tries again.
+ExecStartPost=/bin/sleep 10
 Restart=always
 RestartSec=5
 
