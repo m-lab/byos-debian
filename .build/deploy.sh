@@ -35,9 +35,18 @@ fi
 DEB_PATH=$(ls dist/mlab-node_*_amd64.deb)
 echo "Deploying ${DEB_PATH} to ${VM_NAME} in ${PROJECT} (${VM_ZONE})"
 
-# Copy the package to the VM.
-gcloud --project "${PROJECT}" compute scp --zone "${VM_ZONE}" \
-  --tunnel-through-iap "${DEB_PATH}" "autonode@${VM_NAME}:~/mlab-node.deb"
+# Only sandbox installs the .deb built from the branch under test. Elsewhere
+# the VM follows the project's APT repository: the install below makes sure
+# the package is there, and the VM's upgrade timer (terraform-support) brings
+# it to each new snapshot. Installing the "~wip" build there would stop that,
+# since it sorts above every "~dev" snapshot.
+INSTALL_BUILT_DEB=false
+if [ "${PROJECT}" = "mlab-sandbox" ]; then
+  INSTALL_BUILT_DEB=true
+  # Copy the package to the VM.
+  gcloud --project "${PROJECT}" compute scp --zone "${VM_ZONE}" \
+    --tunnel-through-iap "${DEB_PATH}" "autonode@${VM_NAME}:~/mlab-node.deb"
+fi
 
 # Install the package, write the configuration and (re)start the stack.
 # Unescaped variables expand here; escaped (\$) ones expand on the VM.
@@ -52,8 +61,17 @@ gcloud --project "${PROJECT}" compute ssh --zone "${VM_ZONE}" \
     # stdin, i.e. from the rest of this script. The defaults it takes are
     # overwritten below.
     sudo apt-get update
+
+    # Make sure the package is installed, from the APT repository that
+    # terraform-support adds to the VM. --no-upgrade makes this a no-op once
+    # the package is there, whatever its version.
     sudo env DEBIAN_FRONTEND=noninteractive \
-      apt-get install -y --allow-downgrades ~/mlab-node.deb
+      apt-get install -y --no-upgrade mlab-node
+
+    if [ "${INSTALL_BUILT_DEB}" = "true" ]; then
+      sudo env DEBIAN_FRONTEND=noninteractive \
+        apt-get install -y --allow-downgrades ~/mlab-node.deb
+    fi
 
     # Find the external v4 and v6 addresses for this machine. IPV6 is
     # optional, so do not fail if there is no v6 connectivity.
