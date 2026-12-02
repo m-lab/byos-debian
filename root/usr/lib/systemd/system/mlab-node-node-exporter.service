@@ -44,6 +44,9 @@ RestrictSUIDSGID=yes
 LockPersonality=yes
 MemoryDenyWriteExecute=yes
 CapabilityBoundingSet=
-RestrictAddressFamilies=AF_INET AF_INET6
+# AF_NETLINK is required by the netdev collector, which reads the interface
+# statistics over netlink; without it the collector fails and no node_network_*
+# metric is exported.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_NETLINK
 SystemCallFilter=@system-service
 SystemCallErrorNumber=EPERM
