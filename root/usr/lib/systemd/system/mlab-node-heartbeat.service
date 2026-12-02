@@ -9,8 +9,8 @@ After=mlab-node-register-ready.service
 # Bound to every component on the measurement path: heartbeat is what makes
 # Locate send clients here, so it only runs while all of them are active. When
 # one stops or fails, heartbeat is stopped (reporting score 0 on its way out)
-# and mlab-node.target (Upholds=) starts it again, which waits for all of them
-# to be active. Each of them only becomes active after surviving its start-up
+# and mlab-node.target and the components themselves (Upholds=) start it
+# again, which waits for all of them to be active. Each of them only becomes active after surviving its start-up
 # window (ExecStartPost= in its unit), so a component that crash-loops at
 # start-up keeps heartbeat down instead of flapping it.
 BindsTo=mlab-node-ndt-server.service mlab-node-uuid-annotator.service mlab-node-traceroute-caller.service mlab-node-jostler.service

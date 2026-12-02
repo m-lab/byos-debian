@@ -11,6 +11,11 @@ Requires=mlab-node-schemas-ndt7.service mlab-node-uuidprefix.service mlab-node-b
 # started again (by mlab-node.target) once it is valid.
 BindsTo=mlab-node-register-ready.service
 After=mlab-node-register-ready.service mlab-node-schemas-ndt7.service mlab-node-uuidprefix.service mlab-node-bbr.service
+# Start heartbeat (which is bound to this unit) whenever this unit becomes
+# active. mlab-node.target upholds heartbeat too, but its attempt is dropped
+# when it collides with a stop job of this unit ("systemctl stop"), and
+# nothing would retry it once this unit is back.
+Upholds=mlab-node-heartbeat.service
 
 [Service]
 Type=exec
