@@ -34,6 +34,37 @@ mlab-node (1.1.0) unstable; urgency=medium
   * Upload measurement data to autoload/v3/org=<organization>/, so that the
     organization of each row is taken from the object path when it is loaded
     into BigQuery.
+  * Name the package's directories after the package: /etc/mlab-node,
+    /run/mlab-node, /var/lib/mlab-node and /usr/share/mlab-node replace their
+    "mlab" counterparts, and /etc/mlab/mlab-node.env becomes
+    /etc/mlab-node/node.env. The executables the units run move to
+    /usr/libexec/mlab-node. Nothing is migrated from the old paths.
+  * Privilege separation: the measurement services (ndt-server,
+    traceroute-caller and scamper) run as the new mlab-node-ndt user, apart
+    from the core services, which stay mlab-node, so that they cannot read
+    the node's credentials. Only uuid-annotator, through the new
+    mlab-node-event-socket group, can connect to ndt-server's event socket.
+  * Keep measurement data awaiting upload in /var/spool/mlab-node/ndt instead
+    of /var/lib.
+  * Keep registration data in /run/mlab-node/registration instead of /var/lib,
+    split into a private directory for credentials and a shared one. register
+    rewrites it on every pass, so it no longer persists across reboots or
+    ends up in backups of the root disk.
+  * Build from the components' official release binaries, pinned by tag and
+    sha256, instead of compiling them from source; scamper is still built
+    from the tarball traceroute-caller vendors. The package is amd64 only:
+    arm64 is dropped. Update ndt-server to v0.26.1 and node_exporter to
+    v1.12.1.
+  * Recover from failures without intervention: mlab-node.target starts any
+    service found stopped or failed again, and a register crash or a short
+    Autojoin outage no longer takes the stack down. The services are stopped
+    only once the registration is more than two hours old. Depend on
+    systemd >= 249.
+  * Run heartbeat only while ndt-server, uuid-annotator, traceroute-caller
+    and jostler are all up, so that Locate stops sending clients to a node
+    where one of them is failing.
+  * Document the licenses of the bundled node_exporter and scamper binaries
+    in debian/copyright.
 
  -- Measurement Lab <support@measurementlab.net>  Wed, 16 Sep 2026 00:00:00 +0000
 
