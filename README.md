@@ -20,8 +20,8 @@ The `mlab-node` package installs and runs the following systemd services:
 
 There are also a few one-shot units for schema generation, the UUID prefix,
 BBR, and external-IP metadata. The whole stack is started and stopped as a
-unit through `mlab-node.target`; if `register-node` goes down, the entire
-stack is brought down with it.
+unit through `mlab-node.target`; see [Lifecycle](#lifecycle) for how it
+recovers from failures on its own.
 
 The component binaries are the official release binaries of each component,
 pinned with their checksums in [`.build/components.env`](.build/components.env)
@@ -45,7 +45,7 @@ file at `root/foo/bar` is installed as `/foo/bar`.
 | `/etc/mlab-node/locate/verify.pub`                    | Locate token verification key                                            |
 | `/etc/mlab-node/node.env`                             | node configuration (non-secret), generated from the debconf answers      |
 | `/run/mlab-node/metadata/`                            | run-time M-Lab node metadata                                             |
-| `/run/mlab-node/registration/private/`                | service-account credentials                                              |
+| `/run/mlab-node/registration/private/`                | GCS credentials (workload identity configuration, short-lived token)     |
 | `/run/mlab-node/registration/shared/`                 | registration data shared with measurement services                       |
 | `/run/mlab-node/sockets/ndt/events/sock`              | Unix socket emitting NDT test-started/test-finished events               |
 | `/run/mlab-node/sockets/ndt/uuid-annotator/sock`      | Unix socket with which uuid-annotator answers IP annotation queries      |
@@ -110,8 +110,8 @@ CI is the canonical way to build the package: every push runs the
 amd64 in a `debian:bookworm` container and uploads the resulting .deb as a
 workflow artifact. Building on bookworm sets the package's `libc6` floor to
 bookworm's glibc, so the .deb installs on Debian 12 and anything newer.
-Pushing a `v*` tag creates a GitHub Release with the .deb attached;
-production machines should install from Releases.
+Publishing a GitHub Release attaches the .deb to it, versioned from the
+release's tag; production machines should install from Releases.
 
 Local builds work too and use the same script. You'll need
 `dpkg-buildpackage`, debhelper 13.14 or newer (older versions ignore
@@ -246,6 +246,26 @@ sudo systemctl stop mlab-node.target
 sudo systemctl restart mlab-node.target
 ```
 
+### Lifecycle
+
+The stack is meant to run unattended, so nothing in it gives up:
+
+- Every service restarts on its own, indefinitely, when its process exits,
+  like a container in a Kubernetes pod. A restart of one service does not stop
+  the others.
+- `mlab-node.target` starts any service it finds inactive or failed while the
+  target is up (`Upholds=`), for instance after a prerequisite failed at boot.
+- `mlab-node-register-ready.service` is active only while the node holds a
+  valid registration. It waits, without a timeout, for the first successful
+  registration, then watches that `register-node` keeps refreshing it (about
+  hourly).
+- If the registration is not refreshed for 2 hours (`REGISTRATION_MAX_AGE_SEC`
+  in that unit), the services that depend on it are stopped: ndt-server (after
+  draining running tests), heartbeat, uuid-annotator, jostler and
+  traceroute-caller. They start again, with fresh registration data, as soon
+  as registration succeeds, however long the outage lasted. The node exporter
+  keeps running throughout.
+
 ## Prometheus metrics
 
 All metrics are exposed directly on the host: 9990 ndt-server, 9991 jostler,
@@ -259,7 +279,7 @@ CI publishes the package to Artifact Registry APT repositories, one per
 M-Lab project tier, all named `mlab-node` in `us-central1`: pushes to
 `main` upload the `~dev` snapshot to `mlab-staging`, a manual
 `workflow_dispatch` on any branch uploads it to `mlab-sandbox` (the dev
-channel), and `v*` tags upload the release to `mlab-autojoin` (stable). See
+channel), and published GitHub Releases upload to `mlab-autojoin` (stable). See
 the `publish-*` jobs in [`build-deb.yml`](.github/workflows/build-deb.yml)
 and [`.build/apt-publish.sh`](.build/apt-publish.sh). The repositories are
 private for now; a client reads them with `apt-transport-artifact-registry`
