@@ -27,6 +27,12 @@ The component binaries are the official release binaries of each component,
 pinned with their checksums in [`.build/components.env`](.build/components.env)
 and staged at package build time by `.build/stage-binaries.sh`.
 
+## License
+
+The packaging in this repository is Apache-2.0. Each bundled component keeps
+its own upstream license, listed in [`debian/copyright`](debian/copyright)
+(installed as `/usr/share/doc/mlab-node/copyright`).
+
 ## File layout
 
 The [root](./root) directory mirrors the installed filesystem layout: a
