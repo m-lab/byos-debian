@@ -7,15 +7,31 @@ Copyright: 2025-2026 Measurement Lab
 License: Apache-2.0
 
 Files: binaries/*
-Copyright: 2025-2026 Measurement Lab and the Prometheus Authors
+Copyright: 2025-2026 Measurement Lab
 Comment:
  These binaries are staged at package build time by .build/stage-binaries.sh
- from the official releases pinned in .build/components.env (scamper is built
- from its source tarball). They are not part of the source in this
- repository. Each component is licensed under its own upstream license; see
- the respective M-Lab, Prometheus and scamper projects (scamper, vendored in
- m-lab/traceroute-caller, is GPL-2 licensed).
+ from the official releases pinned in .build/components.env. They are not
+ part of the source in this repository.
 License: Apache-2.0
+
+Files: binaries/node-exporter
+Copyright: The Prometheus Authors
+License: Apache-2.0
+
+Files: binaries/scamper
+Copyright: 1999-2023 Matthew Luckie
+ 2003-2021 The University of Waikato
+ 2012-2023 The Regents of the University of California
+ 2011-2013 Internap Network Services Corporation
+ 2009-2010 Ben Stasiewicz
+ 2009-2010 Stephen Eichler
+ 2008 Alistair King
+Comment:
+ Built from the upstream source tarball pinned in .build/components.env,
+ with the flags in .build/stage-binaries.sh, both in
+ https://github.com/m-lab/byos-debian. The mjl_* files are BSD-2-clause;
+ the rest is GPL-2.
+License: GPL-2 and BSD-2-clause
 
 License: Apache-2.0
  Licensed under the Apache License, Version 2.0 (the "License");
@@ -32,3 +48,38 @@ License: Apache-2.0
  .
  On Debian systems, the full text of the Apache License version 2.0 can be
  found in the file /usr/share/common-licenses/Apache-2.0.
+
+License: BSD-2-clause
+ Redistribution and use in source and binary forms, with or without
+ modification, are permitted provided that the following conditions
+ are met:
+ 1. Redistributions of source code must retain the above copyright
+    notice, this list of conditions and the following disclaimer.
+ 2. Redistributions in binary form must reproduce the above copyright
+    notice, this list of conditions and the following disclaimer in the
+    documentation and/or other materials provided with the distribution.
+ .
+ THIS SOFTWARE IS PROVIDED BY Matthew Luckie ``AS IS'' AND
+ ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ ARE DISCLAIMED.  IN NO EVENT SHALL Matthew Luckie BE LIABLE
+ FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL
+ DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS
+ OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION)
+ HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT
+ LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY
+ OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF
+ SUCH DAMAGE.
+
+License: GPL-2
+ This program is free software; you can redistribute it and/or modify
+ it under the terms of the GNU General Public License as published by
+ the Free Software Foundation, version 2.
+ .
+ This program is distributed in the hope that it will be useful,
+ but WITHOUT ANY WARRANTY; without even the implied warranty of
+ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ GNU General Public License for more details.
+ .
+ On Debian systems, the full text of the GNU General Public License
+ version 2 can be found in the file /usr/share/common-licenses/GPL-2.
