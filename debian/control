@@ -23,6 +23,7 @@ Depends:
  curl,
  iproute2,
  kmod,
+ mawk | awk,
 # The newest unit directive in use is Upholds= (systemd 249); an older systemd
 # ignores it and the stack would never start. Raise this when a unit starts
 # using a newer directive.
