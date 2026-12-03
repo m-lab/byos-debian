@@ -16,6 +16,7 @@ execute_after_dh_install:
 # built from source. The script caches downloads under binaries/.
 override_dh_auto_build:
 	./.build/stage-binaries.sh
+	./.build/check-schemas.sh
 
 # root/ mirrors the installed filesystem (root/etc/... -> /etc/..., etc.) and
 # stays pristine and tracked; copy it wholesale instead of enumerating every
