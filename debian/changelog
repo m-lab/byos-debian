@@ -1,3 +1,9 @@
+mlab-node (1.1.2) UNRELEASED; urgency=medium
+
+  *
+
+ -- Measurement Lab <support@measurementlab.net>  Thu, 03 Dec 2026 22:54:55 +0000
+
 mlab-node (1.1.1) unstable; urgency=medium
 
   * Allow node-exporter to open netlink sockets: its netdev collector reads
