@@ -56,7 +56,7 @@ ExecStart=/usr/libexec/mlab-node/ndt-server \
   -autocert.dir=/var/lib/mlab-node/autocert/ndt \
   -autocert.hostname=@/run/mlab-node/registration/shared/hostname \
   -token.machine=@/run/mlab-node/registration/shared/hostname \
-  -token.verify-key=/etc/mlab-node/locate/verify.pub \
+  -token.verify-key=/usr/share/mlab-node/locate/verify.pub \
   -ndt7.token.required=true
 # Start-up window: the unit only counts as active (and heartbeat, bound to
 # it, only starts) once the process has survived this long. If it exits
