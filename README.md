@@ -48,13 +48,14 @@ file at `root/foo/bar` is installed as `/foo/bar`.
 | `/run/mlab-node/registration/shared/`                 | registration data shared with measurement services                       |
 | `/run/mlab-node/sockets/ndt/events/sock`              | Unix socket emitting NDT test-started/test-finished events               |
 | `/run/mlab-node/sockets/ndt/uuid-annotator/sock`      | Unix socket with which uuid-annotator answers IP annotation queries      |
+| `/run/mlab-node/uuid.prefix`                          | ndt-server UUID prefix (`<hostname>_<boot time>`), written once per boot |
 | `/usr/libexec/mlab-node/`                             | binaries and scripts                                                     |
 | `/usr/share/mlab-node/html/`                          | static content served by ndt-server                                      |
 | `/usr/share/mlab-node/locate/verify.pub`              | Locate token verification key                                            |
 | `/usr/share/mlab-node/static.env`                     | package-owned constants                                                  |
 | `/usr/share/mlab-node/templates/`                     | initial versions of the two `/etc/mlab-node/*.env` files                 |
 | `/var/lib/mlab-node/autocert/ndt/`                    | Let's Encrypt certificates cache for NDT                                 |
-| `/var/lib/mlab-node/schemas/`                         | generated JSON schemas + uuid.prefix                                     |
+| `/var/lib/mlab-node/schemas/`                         | generated JSON schemas                                                   |
 | `/var/spool/mlab-node/ndt/annotation2/`               | Spool for per-measurement IP addrs annotations awaiting upload to GCS    |
 | `/var/spool/mlab-node/ndt/hopannotation2/`            | Spool for per-traceroute hop annotations awaiting upload to GCS          |
 | `/var/spool/mlab-node/ndt/ndt7/`                      | Spool for ndt7 measurement results awaiting upload to GCS                |
