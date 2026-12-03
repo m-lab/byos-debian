@@ -283,6 +283,8 @@ All metrics are exposed directly on the host: 9990 ndt-server, 9991 jostler,
 9994 traceroute-caller, 9995 node-exporter. ndt-server serves measurements on
 80 (cleartext) and 443 (TLS).
 
+node-exporter also exports the installed package version as `mlab_node_package_info{version="..."} 1`, so `count by (version) (mlab_node_package_info)` shows how many nodes run each version.
+
 ## APT repositories
 
 CI publishes the package to Artifact Registry APT repositories, one per

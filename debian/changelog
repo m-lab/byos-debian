@@ -1,3 +1,11 @@
+mlab-node (1.2.0) unstable; urgency=medium
+
+  * Export the installed package version as a Prometheus metric,
+    mlab_node_package_info{version="..."}, through node-exporter's textfile
+    collector on port 9995.
+
+ -- Measurement Lab <support@measurementlab.net>  Thu, 03 Dec 2026 00:00:00 +0000
+
 mlab-node (1.1.1) unstable; urgency=medium
 
   * Allow node-exporter to open netlink sockets: its netdev collector reads
