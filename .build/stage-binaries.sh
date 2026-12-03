@@ -158,6 +158,12 @@ if ! local_override scamper; then
   install -m 0755 "${scamper_prefix}/bin/scamper" "${OUT_DIR}/scamper"
 fi
 check_binary "${OUT_DIR}/scamper"
+scamper_needed="$(readelf -d "${OUT_DIR}/scamper" |
+  sed -n 's/.*(NEEDED).*\[\(.*\)\]$/\1/p' | sort | tr '\n' ' ')"
+if [ "${scamper_needed}" != "libc.so.6 libm.so.6 " ]; then
+  echo "ERROR: scamper links unexpected libraries: ${scamper_needed}" >&2
+  exit 1
+fi
 
 echo
 echo "Staged in ${OUT_DIR}"
