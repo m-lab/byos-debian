@@ -1,5 +1,8 @@
 #!/usr/bin/make -f
 
+# DEB_VERSION: the version being built, from debian/changelog.
+include /usr/share/dpkg/pkg-info.mk
+
 %:
 	dh $@
 
@@ -24,9 +27,20 @@ override_dh_auto_build:
 # separately, see debian/mlab-node.install. Single binary package, so there's
 # no dh_install fan-out to feed via debian/tmp: write straight into
 # debian/mlab-node, which dh_install then adds the binaries into.
+#
+# The package version is exported as a Prometheus metric through the node
+# exporter's textfile collector (see mlab-node-node-exporter.service). The file
+# is generated here, from the version being built, so it cannot drift from it.
+METRICS_DIR := debian/mlab-node/usr/share/mlab-node/metrics
 override_dh_auto_install:
 	mkdir -p debian/mlab-node
 	cp -a root/. debian/mlab-node/
+	mkdir -p $(METRICS_DIR)
+	printf '%s\n' \
+	  '# HELP mlab_node_package_info Version of the installed mlab-node package.' \
+	  '# TYPE mlab_node_package_info gauge' \
+	  'mlab_node_package_info{version="$(DEB_VERSION)"} 1' \
+	  > $(METRICS_DIR)/mlab-node-package.prom
 
 # The units live under usr/lib/systemd/system, which older dh_installsystemd
 # does not scan: bookworm's debhelper 13.11.4 silently generates nothing for

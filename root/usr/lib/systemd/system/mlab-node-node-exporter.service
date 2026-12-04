@@ -8,7 +8,8 @@ Wants=network-online.target
 [Service]
 Type=exec
 # Runs natively on the host, so the default rootfs (/) is correct and no
-# --path.rootfs indirection is needed.
+# --path.rootfs indirection is needed. The textfile collector exports the
+# package version (mlab_node_package_info) from the file debian/rules generates.
 ExecStart=/usr/libexec/mlab-node/node-exporter \
   --web.listen-address=:9995 \
   --collector.disable-defaults \
@@ -19,7 +20,9 @@ ExecStart=/usr/libexec/mlab-node/node-exporter \
   --collector.meminfo \
   --collector.netdev \
   --collector.stat \
-  --collector.time
+  --collector.time \
+  --collector.textfile \
+  --collector.textfile.directory=/usr/share/mlab-node/metrics
 Restart=always
 RestartSec=5
 
