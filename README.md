@@ -42,7 +42,6 @@ file at `root/foo/bar` is installed as `/foo/bar`.
 |-------------------------------------------------------|--------------------------------------------------------------------------|
 | `/etc/apt/apt.conf.d/52mlab-node-unattended-upgrades` | unattended-upgrades settings (if enabled)                                |
 | `/etc/mlab-node/api-key.env`                          | M-Lab API key (`0600 root:root`)                                         |
-| `/etc/mlab-node/locate/verify.pub`                    | Locate token verification key                                            |
 | `/etc/mlab-node/node.env`                             | node configuration (non-secret), generated from the debconf answers      |
 | `/run/mlab-node/metadata/`                            | run-time M-Lab node metadata                                             |
 | `/run/mlab-node/registration/private/`                | GCS credentials (workload identity configuration, short-lived token)     |
@@ -51,6 +50,7 @@ file at `root/foo/bar` is installed as `/foo/bar`.
 | `/run/mlab-node/sockets/ndt/uuid-annotator/sock`      | Unix socket with which uuid-annotator answers IP annotation queries      |
 | `/usr/libexec/mlab-node/`                             | binaries and scripts                                                     |
 | `/usr/share/mlab-node/html/`                          | static content served by ndt-server                                      |
+| `/usr/share/mlab-node/locate/verify.pub`              | Locate token verification key                                            |
 | `/usr/share/mlab-node/static.env`                     | package-owned constants                                                  |
 | `/usr/share/mlab-node/templates/`                     | initial versions of the two `/etc/mlab-node/*.env` files                 |
 | `/var/lib/mlab-node/autocert/ndt/`                    | Let's Encrypt certificates cache for NDT                                 |
