@@ -61,8 +61,9 @@ jobs:
       # Release builds use debian/changelog as committed: its top entry must
       # carry the release's version and be released (not UNRELEASED), so the
       # entry is written before tagging and never duplicated here. Anything
-      # else gets a ~dev.<run>.g<sha> suffix, which sorts before the plain
-      # version so snapshots upgrade cleanly to the eventual release.
+      # else gets a ~dev.<run>.g<sha> suffix on the next version (see
+      # .build/dev-base-version.sh), so snapshots sort above the last release
+      # and upgrade cleanly to the next one.
       - name: Set package version
         env:
           TAG: ${{ github.event.release.tag_name }}
@@ -79,7 +80,7 @@ jobs:
               exit 1
             fi
           else
-            base="$(dpkg-parsechangelog -SVersion)"
+            base="$(.build/dev-base-version.sh)"
             dch -b --newversion "${base}~dev.${GITHUB_RUN_NUMBER}.g${GITHUB_SHA::7}" \
               --distribution UNRELEASED "CI snapshot build."
           fi

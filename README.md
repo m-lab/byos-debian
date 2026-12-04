@@ -149,6 +149,8 @@ MLAB_NODE_LOCAL_BINARIES=$HOME/mlab-bin dpkg-buildpackage -us -uc -b
 
 Before publishing a GitHub Release, the top entry of `debian/changelog` must be the version being released: tag `v1.2.0` needs a `1.2.0` entry that is not marked `UNRELEASED`. The release build uses the changelog as committed, and fails otherwise.
 
+Development builds (`~dev` snapshots and `~wip` branch builds) take their base version from the same entry: the next patch version after it, or its own version while it is `UNRELEASED`. They therefore sort above the last release and below the next one.
+
 ## Installing and configuring
 
 ```sh
@@ -328,7 +330,7 @@ Branches under development deploy through Cloud Build instead: a trigger
 on `sandbox-*` branches runs [`.build/cloudbuild.yaml`](.build/cloudbuild.yaml),
 whose first step builds the .deb in a `debian:bookworm` container with a
 `~wip` version stamp (above `~dev` snapshots, so the periodic upgrade
-does not replace the branch under test; below the release version), and
+does not replace the branch under test; below the next release), and
 [`.build/deploy.sh`](.build/deploy.sh) then copies it to the VM over IAP,
 installs it noninteractively (debconf takes its defaults and guesses),
 writes `/etc/mlab-node/node.env` and `/etc/mlab-node/api-key.env`
