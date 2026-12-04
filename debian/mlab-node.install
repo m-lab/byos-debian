@@ -12,9 +12,6 @@ binaries/traceroute-caller              usr/libexec/mlab-node
 binaries/scamper                        usr/libexec/mlab-node
 binaries/autojoin-register              usr/libexec/mlab-node
 binaries/node-exporter                  usr/libexec/mlab-node
-binaries/generate-schemas-ndt7          usr/libexec/mlab-node
-binaries/generate-schemas-annotation2   usr/libexec/mlab-node
-binaries/generate-schemas-traceroute    usr/libexec/mlab-node
 
 # IPInfo AS-names CSV (from the uuid-annotator repo), read by the
 # uuid-annotator via -asname.url.
