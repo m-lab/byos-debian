@@ -33,7 +33,7 @@ ExecStartPre=+/usr/libexec/mlab-node/write-maxrate-env
 # Clear any stale tcpinfo socket left by a previous instance before binding.
 ExecStartPre=/bin/rm -f /run/mlab-node/sockets/ndt/events/sock
 ExecStart=/usr/libexec/mlab-node/ndt-server \
-  -uuid-prefix-file=/var/lib/mlab-node/schemas/uuid.prefix \
+  -uuid-prefix-file=/run/mlab-node/uuid.prefix \
   -datadir=/var/spool/mlab-node/ndt \
   -htmldir=/usr/share/mlab-node/html \
   -ndt7_addr=:443 \

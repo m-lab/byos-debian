@@ -4,6 +4,13 @@
 # scheme the upstream ndt-server deployments use.
 set -eu
 
-prefix_file="/var/lib/mlab-node/schemas/uuid.prefix"
+prefix_file="/run/mlab-node/uuid.prefix"
+if [ -e "${prefix_file}" ]; then
+  exit 0
+fi
 btime="$(awk '/^btime / {print $2}' /proc/stat)"
-printf '%s_%s' "$(hostname)" "${btime}" > "${prefix_file}"
+tmp_prefix_file="$(mktemp "${prefix_file}.XXXXXX")"
+trap 'rm -f "${tmp_prefix_file}"' EXIT
+printf '%s_%s' "$(hostname)" "${btime}" > "${tmp_prefix_file}"
+chmod 0444 "${tmp_prefix_file}"
+mv -f "${tmp_prefix_file}" "${prefix_file}"
