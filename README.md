@@ -147,11 +147,7 @@ MLAB_NODE_LOCAL_BINARIES=$HOME/mlab-bin dpkg-buildpackage -us -uc -b
 
 ### Releasing
 
-The top entry of `debian/changelog` is the next release, marked `UNRELEASED` until it ships. CI never writes the changelog for a release, so the entry is written as the changes land:
-
-1. The first PR after a release opens the next entry at the next patch version, distribution `UNRELEASED` (`dch -i`), with its own bullet. Later PRs add bullets to the same entry.
-2. A `feat` PR raises the entry's version to the next minor. Only raise it, never lower it: snapshots are versioned `<entry version>~dev.<run>`, and apt does not downgrade.
-3. To release, commit `dch -r` on `main` (it sets the distribution to `unstable` and stamps the date), then publish a GitHub Release tagged `v<version>` on that commit. The release build fails if the tag does not match the top entry or the entry is still `UNRELEASED`.
+Before publishing a GitHub Release, the top entry of `debian/changelog` must be the version being released: tag `v1.2.0` needs a `1.2.0` entry that is not marked `UNRELEASED`. The release build uses the changelog as committed, and fails otherwise.
 
 ## Installing and configuring
 
