@@ -3,8 +3,8 @@
 # Every push/PR builds the amd64 .deb inside a debian:bookworm container (the
 # oldest supported target: its glibc sets the package's libc6 floor, so the
 # .deb installs on bookworm and anything newer) and uploads it as a CI
-# artifact. Publishing a GitHub Release additionally attaches the .deb to it,
-# versioned from the release's tag.
+# artifact. Publishing a GitHub Release additionally attaches the .deb to it;
+# the release's tag must match the released top entry of debian/changelog.
 #
 # Publishing follows M-Lab's project tiers: pushes to main upload the ~dev
 # snapshot to the mlab-staging Artifact Registry APT repository, which the
@@ -58,18 +58,29 @@ jobs:
 
       - uses: actions/checkout@v7
 
-      # Release builds get the release's tag as their version; anything else
-      # gets a ~dev.<run>.g<sha> suffix, which sorts before the plain version
-      # so snapshots upgrade cleanly to the eventual release.
+      # Release builds use debian/changelog as committed: its top entry must
+      # carry the release's version and be released (not UNRELEASED), so the
+      # entry is written before tagging and never duplicated here. Anything
+      # else gets a ~dev.<run>.g<sha> suffix on the next version (see
+      # .build/dev-base-version.sh), so snapshots sort above the last release
+      # and upgrade cleanly to the next one.
       - name: Set package version
         env:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           if [ "${GITHUB_EVENT_NAME}" = "release" ]; then
-            dch -b --newversion "${TAG#v}" \
-              --distribution unstable "Release ${TAG}."
+            version="$(dpkg-parsechangelog -SVersion)"
+            distribution="$(dpkg-parsechangelog -SDistribution)"
+            if [ "${version}" != "${TAG#v}" ]; then
+              echo "::error::debian/changelog is at ${version}, but the release tag is ${TAG}."
+              exit 1
+            fi
+            if [ "${distribution}" = "UNRELEASED" ]; then
+              echo "::error::The ${version} entry in debian/changelog is still UNRELEASED; release it with dch -r before tagging."
+              exit 1
+            fi
           else
-            base="$(dpkg-parsechangelog -SVersion)"
+            base="$(.build/dev-base-version.sh)"
             dch -b --newversion "${base}~dev.${GITHUB_RUN_NUMBER}.g${GITHUB_SHA::7}" \
               --distribution UNRELEASED "CI snapshot build."
           fi
