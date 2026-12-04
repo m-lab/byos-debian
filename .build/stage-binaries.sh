@@ -139,7 +139,7 @@ echo "   asnames.ipinfo.csv: $(wc -c <"${OUT_DIR}/asnames.ipinfo.csv" | tr -d ' 
 # on the host. traceroute-caller does not use the TLS probes. There is no
 # --without-openssl switch (AX_CHECK_OPENSSL), so point the search at an
 # empty directory instead.
-SCAMPER_CONFIGURE_FLAGS="--disable-shared --disable-privsep --with-openssl=/nonexistent"
+SCAMPER_CONFIGURE_FLAGS="--disable-shared --disable-privsep --with-openssl=/nonexistent ac_cv_lib_z_inflateEnd=no"
 if ! local_override scamper; then
   src="$(download "${SCAMPER_URL}" "${SCAMPER_SHA256}")"
   echo ">> building scamper (${SCAMPER_DIST}, vendored in traceroute-caller)"
