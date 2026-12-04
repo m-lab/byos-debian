@@ -35,6 +35,10 @@ env_value() {
 }
 
 if [ "$1" = "configure" ]; then
+    if [ -n "$2" ] && dpkg --compare-versions "$2" lt 1.1.2~; then
+        rm -rf /var/lib/mlab-node/schemas
+    fi
+
     [ -e "$ENV_FILE" ] || install -m 0644 -o root -g root "$TEMPLATE_DIR/node.env" "$ENV_FILE"
     [ -e "$KEY_FILE" ] || install -m 0600 -o root -g root "$TEMPLATE_DIR/api-key.env" "$KEY_FILE"
 

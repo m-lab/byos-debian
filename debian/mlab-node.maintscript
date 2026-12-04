@@ -1,0 +1,1 @@
+rm_conffile /etc/mlab-node/locate/verify.pub 1.1.2~

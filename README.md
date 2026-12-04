@@ -18,8 +18,8 @@ The `mlab-node` package installs and runs the following systemd services:
 | Traceroute caller (scamper)      | `mlab-node-traceroute-caller.service` |
 | Prometheus node exporter         | `mlab-node-node-exporter.service`     |
 
-There are also a few one-shot units for schema generation, the UUID prefix,
-BBR, and external-IP metadata. The whole stack is started and stopped as a
+There are also a few one-shot units for the UUID prefix, BBR, and
+external-IP metadata. The whole stack is started and stopped as a
 unit through `mlab-node.target`; see [Lifecycle](#lifecycle) for how it
 recovers from failures on its own.
 
@@ -42,19 +42,20 @@ file at `root/foo/bar` is installed as `/foo/bar`.
 |-------------------------------------------------------|--------------------------------------------------------------------------|
 | `/etc/apt/apt.conf.d/52mlab-node-unattended-upgrades` | unattended-upgrades settings (if enabled)                                |
 | `/etc/mlab-node/api-key.env`                          | M-Lab API key (`0600 root:root`)                                         |
-| `/etc/mlab-node/locate/verify.pub`                    | Locate token verification key                                            |
 | `/etc/mlab-node/node.env`                             | node configuration (non-secret), generated from the debconf answers      |
 | `/run/mlab-node/metadata/`                            | run-time M-Lab node metadata                                             |
 | `/run/mlab-node/registration/private/`                | GCS credentials (workload identity configuration, short-lived token)     |
 | `/run/mlab-node/registration/shared/`                 | registration data shared with measurement services                       |
 | `/run/mlab-node/sockets/ndt/events/sock`              | Unix socket emitting NDT test-started/test-finished events               |
 | `/run/mlab-node/sockets/ndt/uuid-annotator/sock`      | Unix socket with which uuid-annotator answers IP annotation queries      |
+| `/run/mlab-node/uuid.prefix`                          | ndt-server UUID prefix (`<hostname>_<boot time>`), written once per boot |
 | `/usr/libexec/mlab-node/`                             | binaries and scripts                                                     |
 | `/usr/share/mlab-node/html/`                          | static content served by ndt-server                                      |
+| `/usr/share/mlab-node/locate/verify.pub`              | Locate token verification key                                            |
+| `/usr/share/mlab-node/schemas/`                       | JSON schemas jostler validates uploads against                           |
 | `/usr/share/mlab-node/static.env`                     | package-owned constants                                                  |
 | `/usr/share/mlab-node/templates/`                     | initial versions of the two `/etc/mlab-node/*.env` files                 |
 | `/var/lib/mlab-node/autocert/ndt/`                    | Let's Encrypt certificates cache for NDT                                 |
-| `/var/lib/mlab-node/schemas/`                         | generated JSON schemas + uuid.prefix                                     |
 | `/var/spool/mlab-node/ndt/annotation2/`               | Spool for per-measurement IP addrs annotations awaiting upload to GCS    |
 | `/var/spool/mlab-node/ndt/hopannotation2/`            | Spool for per-traceroute hop annotations awaiting upload to GCS          |
 | `/var/spool/mlab-node/ndt/ndt7/`                      | Spool for ndt7 measurement results awaiting upload to GCS                |
@@ -135,7 +136,10 @@ from the source tarball traceroute-caller vendors on every build. Downloads
 are cached under `binaries/.downloads/`; delete `binaries/` to start over.
 
 To update a component, change its tag in `.build/components.env` and copy the
-new sha256 from the `checksums.txt` attached to that release. To test an
+new sha256 from the `checksums.txt` attached to that release. If the build
+then fails because the schemas differ, regenerate them with
+`.build/generate-schemas.sh root/usr/share/mlab-node/schemas` and commit the
+diff. To test an
 unreleased build of a component locally, put the binary in a directory under
 its staged name and point `MLAB_NODE_LOCAL_BINARIES` at it; those files are
 staged without checksum verification:

@@ -1,3 +1,8 @@
 # The pure-Go binaries are statically linked by nature (internal linking, no
 # cgo); this is how upstream builds and ships them.
 statically-linked-binary [usr/libexec/mlab-node/*]
+
+# The postinst calls "systemctl --no-block restart". deb-systemd-invoke
+# does not accept --no-block. Without --no-block, dpkg waits until the
+# stack starts, and this can take minutes.
+maintainer-script-calls-systemctl [postinst:*]

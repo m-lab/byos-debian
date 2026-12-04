@@ -4,13 +4,12 @@ Documentation=https://github.com/m-lab/byos-debian
 PartOf=mlab-node.target
 # Start ordering / gating:
 #   register-ready  -> registration succeeded
-#   schemas-ndt7    -> ndt7 schema generated
 #   uuidprefix/bbr  -> prerequisites generated/loaded
-Requires=mlab-node-schemas-ndt7.service mlab-node-uuidprefix.service mlab-node-bbr.service
+Requires=mlab-node-uuidprefix.service mlab-node-bbr.service
 # Bound to the registration gate: stopped when the registration goes stale,
 # started again (by mlab-node.target) once it is valid.
 BindsTo=mlab-node-register-ready.service
-After=mlab-node-register-ready.service mlab-node-schemas-ndt7.service mlab-node-uuidprefix.service mlab-node-bbr.service
+After=mlab-node-register-ready.service mlab-node-uuidprefix.service mlab-node-bbr.service
 # Start heartbeat (which is bound to this unit) whenever this unit becomes
 # active. mlab-node.target upholds heartbeat too, but its attempt is dropped
 # when it collides with a stop job of this unit ("systemctl stop"), and
@@ -33,7 +32,7 @@ ExecStartPre=+/usr/libexec/mlab-node/write-maxrate-env
 # Clear any stale tcpinfo socket left by a previous instance before binding.
 ExecStartPre=/bin/rm -f /run/mlab-node/sockets/ndt/events/sock
 ExecStart=/usr/libexec/mlab-node/ndt-server \
-  -uuid-prefix-file=/var/lib/mlab-node/schemas/uuid.prefix \
+  -uuid-prefix-file=/run/mlab-node/uuid.prefix \
   -datadir=/var/spool/mlab-node/ndt \
   -htmldir=/usr/share/mlab-node/html \
   -ndt7_addr=:443 \
@@ -56,7 +55,7 @@ ExecStart=/usr/libexec/mlab-node/ndt-server \
   -autocert.dir=/var/lib/mlab-node/autocert/ndt \
   -autocert.hostname=@/run/mlab-node/registration/shared/hostname \
   -token.machine=@/run/mlab-node/registration/shared/hostname \
-  -token.verify-key=/etc/mlab-node/locate/verify.pub \
+  -token.verify-key=/usr/share/mlab-node/locate/verify.pub \
   -ndt7.token.required=true
 # Start-up window: the unit only counts as active (and heartbeat, bound to
 # it, only starts) once the process has survived this long. If it exits

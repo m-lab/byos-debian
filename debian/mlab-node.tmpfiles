@@ -29,9 +29,6 @@ d /var/lib/mlab-node                               0750 root          mlab-node 
 d /var/lib/mlab-node/autocert                      0750 root          mlab-node     -
 d /var/lib/mlab-node/autocert/ndt                  0700 mlab-node-ndt mlab-node-ndt -
 
-# Schemas are written by `mlab-node` and the group needs to read them.
-d /var/lib/mlab-node/schemas                       0750 mlab-node     mlab-node     -
-
 # Results awaiting upload and subsequent deletion.
 d /var/spool/mlab-node                             0750 root          mlab-node     -
 d /var/spool/mlab-node/ndt                         0750 root          mlab-node     -

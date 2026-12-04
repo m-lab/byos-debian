@@ -1,0 +1,249 @@
+[
+ {
+  "fields": [
+   {
+    "name": "UUID",
+    "type": "STRING"
+   },
+   {
+    "name": "TracerouteCallerVersion",
+    "type": "STRING"
+   },
+   {
+    "name": "CachedResult",
+    "type": "BOOLEAN"
+   },
+   {
+    "name": "CachedUUID",
+    "type": "STRING"
+   }
+  ],
+  "name": "Metadata",
+  "type": "RECORD"
+ },
+ {
+  "fields": [
+   {
+    "name": "type",
+    "type": "STRING"
+   },
+   {
+    "name": "list_name",
+    "type": "STRING"
+   },
+   {
+    "name": "id",
+    "type": "FLOAT"
+   },
+   {
+    "name": "hostname",
+    "type": "STRING"
+   },
+   {
+    "name": "start_time",
+    "type": "FLOAT"
+   }
+  ],
+  "name": "CycleStart",
+  "type": "RECORD"
+ },
+ {
+  "fields": [
+   {
+    "name": "type",
+    "type": "STRING"
+   },
+   {
+    "name": "version",
+    "type": "STRING"
+   },
+   {
+    "name": "userid",
+    "type": "INTEGER"
+   },
+   {
+    "name": "method",
+    "type": "STRING"
+   },
+   {
+    "name": "src",
+    "type": "STRING"
+   },
+   {
+    "name": "dst",
+    "type": "STRING"
+   },
+   {
+    "name": "icmp_sum",
+    "type": "INTEGER"
+   },
+   {
+    "name": "stop_reason",
+    "type": "STRING"
+   },
+   {
+    "name": "stop_data",
+    "type": "INTEGER"
+   },
+   {
+    "fields": [
+     {
+      "name": "sec",
+      "type": "INTEGER"
+     },
+     {
+      "name": "usec",
+      "type": "INTEGER"
+     }
+    ],
+    "name": "start",
+    "type": "RECORD"
+   },
+   {
+    "name": "hop_count",
+    "type": "INTEGER"
+   },
+   {
+    "name": "attempts",
+    "type": "INTEGER"
+   },
+   {
+    "name": "hoplimit",
+    "type": "INTEGER"
+   },
+   {
+    "name": "firsthop",
+    "type": "INTEGER"
+   },
+   {
+    "name": "wait",
+    "type": "INTEGER"
+   },
+   {
+    "name": "wait_probe",
+    "type": "INTEGER"
+   },
+   {
+    "name": "tos",
+    "type": "INTEGER"
+   },
+   {
+    "name": "probe_size",
+    "type": "INTEGER"
+   },
+   {
+    "name": "probe_count",
+    "type": "INTEGER"
+   },
+   {
+    "fields": [
+     {
+      "name": "addr",
+      "type": "STRING"
+     },
+     {
+      "name": "name",
+      "type": "STRING"
+     },
+     {
+      "name": "probe_ttl",
+      "type": "INTEGER"
+     },
+     {
+      "name": "probe_id",
+      "type": "INTEGER"
+     },
+     {
+      "name": "probe_size",
+      "type": "INTEGER"
+     },
+     {
+      "fields": [
+       {
+        "name": "sec",
+        "type": "INTEGER"
+       },
+       {
+        "name": "usec",
+        "type": "INTEGER"
+       }
+      ],
+      "name": "tx",
+      "type": "RECORD"
+     },
+     {
+      "name": "rtt",
+      "type": "FLOAT"
+     },
+     {
+      "name": "reply_ttl",
+      "type": "INTEGER"
+     },
+     {
+      "name": "reply_tos",
+      "type": "INTEGER"
+     },
+     {
+      "name": "reply_ipid",
+      "type": "INTEGER"
+     },
+     {
+      "name": "reply_size",
+      "type": "INTEGER"
+     },
+     {
+      "name": "icmp_type",
+      "type": "INTEGER"
+     },
+     {
+      "name": "icmp_code",
+      "type": "INTEGER"
+     },
+     {
+      "name": "icmp_q_ttl",
+      "type": "INTEGER"
+     },
+     {
+      "name": "icmp_q_ipl",
+      "type": "INTEGER"
+     },
+     {
+      "name": "icmp_q_tos",
+      "type": "INTEGER"
+     }
+    ],
+    "mode": "REPEATED",
+    "name": "hops",
+    "type": "RECORD"
+   }
+  ],
+  "name": "Trace",
+  "type": "RECORD"
+ },
+ {
+  "fields": [
+   {
+    "name": "type",
+    "type": "STRING"
+   },
+   {
+    "name": "list_name",
+    "type": "STRING"
+   },
+   {
+    "name": "id",
+    "type": "FLOAT"
+   },
+   {
+    "name": "hostname",
+    "type": "STRING"
+   },
+   {
+    "name": "stop_time",
+    "type": "FLOAT"
+   }
+  ],
+  "name": "CycleStop",
+  "type": "RECORD"
+ }
+]
