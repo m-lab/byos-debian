@@ -482,5 +482,5 @@ The `mlab-node` services use the following external services:
 `mlab-node-register.service` announces ports 9990-9995 to the Autojoin
 API (`-ports`).
 
-*TODO(bassosimone)*: document where M-Lab's Prometheus scrapes from, so
+**TODO(bassosimone)**: document where M-Lab's Prometheus scrapes from, so
 that operators can write firewall rules for ports 9990-9995.
