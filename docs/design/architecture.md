@@ -334,7 +334,7 @@ The package installs the following static data:
 - `/usr/lib/sysctl.d/90-mlab-node.conf`: makes BBR (with `fq`) the
   default congestion control for the whole host.
 
-## Configuration
+## Package Configuration
 
 Installing the package asks configuration questions ([debian/mlab-node.config](
 ../../debian/mlab-node.config)) and then writes the answers into the following
