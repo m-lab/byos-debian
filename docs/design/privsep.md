@@ -1,5 +1,7 @@
 ---
 status: living
+refs:
+- [architecture.md](architecture.md)
 ---
 
 # Privilege Separation

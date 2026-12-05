@@ -1,5 +1,7 @@
 ---
 status: living
+refs:
+- [privsep.md](privsep.md)
 ---
 
 # Architecture
@@ -371,7 +373,7 @@ overridden in `/etc/mlab-node/node.env`:
 
 - node-exporter runs under a systemd `DynamicUser` and shares nothing.
 
-- Details in the privilege separation document.
+- Details in the [privsep.md](privsep.md) document.
 
 ## External Services
 
