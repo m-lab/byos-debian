@@ -1,7 +1,7 @@
 ---
 status: living
 refs:
-- [privsep.md](privsep.md)
+- privsep.md
 ---
 
 # Architecture
