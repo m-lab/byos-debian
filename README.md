@@ -111,8 +111,9 @@ CI is the canonical way to build the package: every push runs the
 amd64 in a `debian:bookworm` container and uploads the resulting .deb as a
 workflow artifact. Building on bookworm sets the package's `libc6` floor to
 bookworm's glibc, so the .deb installs on Debian 12 and anything newer.
-Publishing a GitHub Release attaches the .deb to it, versioned from the
-release's tag; production machines should install from Releases.
+Publishing a GitHub Release attaches the .deb to it, versioned from
+`debian/changelog` (see [Releasing](#releasing)); production machines should
+install from Releases.
 
 Local builds work too and use the same script. You'll need
 `dpkg-buildpackage`, debhelper 13.14 or newer (older versions ignore
@@ -147,6 +148,12 @@ staged without checksum verification:
 ```sh
 MLAB_NODE_LOCAL_BINARIES=$HOME/mlab-bin dpkg-buildpackage -us -uc -b
 ```
+
+### Releasing
+
+Before publishing a GitHub Release, the top entry of `debian/changelog` must be the version being released: tag `v1.2.0` needs a `1.2.0` entry that is not marked `UNRELEASED`. The release build uses the changelog as committed, and fails otherwise.
+
+Development builds (`~dev` snapshots and `~wip` branch builds) take their base version from the same entry: the next patch version after it, or its own version while it is `UNRELEASED`. They therefore sort above the last release and below the next one.
 
 ## Installing and configuring
 
@@ -329,7 +336,7 @@ Branches under development deploy through Cloud Build instead: a trigger
 on `sandbox-*` branches runs [`.build/cloudbuild.yaml`](.build/cloudbuild.yaml),
 whose first step builds the .deb in a `debian:bookworm` container with a
 `~wip` version stamp (above `~dev` snapshots, so the periodic upgrade
-does not replace the branch under test; below the release version), and
+does not replace the branch under test; below the next release), and
 [`.build/deploy.sh`](.build/deploy.sh) then copies it to the VM over IAP,
 installs it noninteractively (debconf takes its defaults and guesses),
 writes `/etc/mlab-node/node.env` and `/etc/mlab-node/api-key.env`
