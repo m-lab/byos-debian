@@ -1,14 +1,8 @@
 #!/bin/bash
+# See docs/design/build.md.
 #
 # stage-binaries.sh stages the component binaries shipped in the mlab-node
-# Debian package under ./binaries/:
-#   - the M-Lab components are the official release binaries each repository
-#     publishes (pure Go, statically linked, amd64);
-#   - node_exporter is the official Prometheus release binary;
-#   - scamper, the one C tool, is built here from the source tarball
-#     traceroute-caller vendors, with flags specific to this package's sandbox.
-# Versions and sha256 checksums are pinned in .build/components.env; every
-# download is verified against them before it is staged.
+# Debian package under ./binaries/.
 #
 # Caching: downloads are kept under binaries/.downloads/, named by their
 # checksum, so a re-run only fetches what a pin change added. scamper is
@@ -126,19 +120,21 @@ install -m 0644 "${src}" "${OUT_DIR}/asnames.ipinfo.csv"
 echo "   asnames.ipinfo.csv: $(wc -c <"${OUT_DIR}/asnames.ipinfo.csv" | tr -d ' ') bytes"
 
 # --- scamper: built from source ------------------------------------------------------
-# --disable-shared statically links scamper's internal libraries into the
-# binary, so the package can ship the single file with no private .so deps.
-# --disable-privsep drops scamper's built-in privilege separation (chroot to
-# /var/empty + setuid), which by design cannot work inside the
-# traceroute-caller unit's systemd sandbox (read-only /var, no CAP_SYS_CHROOT
-# or CAP_SETUID, chroot filtered) and is redundant there: the unit itself
-# confines scamper, and raw sockets come from the inherited CAP_NET_RAW
-# ambient capability.
-# OpenSSL is deliberately not linked: configure would silently pick it up if
-# the dev headers happen to be installed, which would make the build depend
-# on the host. traceroute-caller does not use the TLS probes. There is no
-# --without-openssl switch (AX_CHECK_OPENSSL), so point the search at an
-# empty directory instead.
+#
+# The `./configure` flags link scamper's own libraries statically, and keep OpenSSL
+# and zlib out of the build even when the build host has their headers. Both use
+# a hack, because configure has no switch to disable them.
+#
+# We also disable scamper's privilege separation, as discussed in
+# docs/design/build.md. Technical details:
+#
+# - scamper's privilege separation chroots to /var/empty and calls setuid,
+#   which cannot work in the traceroute-caller unit's sandbox (read-only /var,
+#   no CAP_SYS_CHROOT or CAP_SETUID, chroot filtered).
+#
+# - It is also redundant: the unit confines scamper, and raw sockets come
+#   from the ambient CAP_NET_RAW that scamper inherits.
+#
 SCAMPER_CONFIGURE_FLAGS="--disable-shared --disable-privsep --with-openssl=/nonexistent ac_cv_lib_z_inflateEnd=no"
 if ! local_override scamper; then
   src="$(download "${SCAMPER_URL}" "${SCAMPER_SHA256}")"

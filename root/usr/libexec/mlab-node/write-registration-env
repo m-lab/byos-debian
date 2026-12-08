@@ -1,4 +1,5 @@
 #!/bin/sh
+
 # Export values derived from the registration as an EnvironmentFile for the
 # units that need them. Today that is ORGANIZATION: the organization is a
 # property of the API key on the Autojoin side, nothing is configured locally,
@@ -6,6 +7,8 @@
 # <service>-<site>-<machine>.<org>.<project>.measurement-lab.org. Runs from
 # mlab-node-register-ready.service (registration-gate) once registration succeeded, so the
 # hostname file exists.
+#
+# See docs/design/architecture.md in https://github.com/m-lab/byos-debian.
 set -eu
 
 hostname=$(cat /run/mlab-node/registration/shared/hostname)

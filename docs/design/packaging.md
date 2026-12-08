@@ -36,17 +36,26 @@ properties:
 
 4. Each question is pre-filled from, in order: the value the file
    assigns, even if empty; a value preseeded in `debconf`; a guess
-   derived from the host. Because the `postinst` creates files
+   derived from the host (public addresses, default-route interface,
+   link speed, virtualization). Because the `postinst` creates files
    with every key assigned, a preseeded value only matters on the
-   first install.
+   first install. The file wins over `debconf` because `debconf` may
+   still hold an answer that the operator has since removed from the
+   file. A non-empty value in the file also marks the question as
+   seen, so an upgrade does not ask it again.
 
 5. Guesses run only on a fresh install and on `dpkg-reconfigure`,
    where the operator sees them. On upgrade, an empty value stays
    empty, because the operator may have left it empty on purpose
-   (e.g., the host may not have IPv6).
+   (e.g., the host may not have IPv6). A guess that cannot decide
+   leaves the value empty and never fails the installation. There is
+   no guess for the IATA code: M-Lab wants the largest international
+   airport of the metro, and a nearest-airport lookup proposes
+   airfields, so the operator must choose.
 
 6. The API key never stays in `debconf`. The config script does not
-   load it, an empty answer keeps the current key, and the `postinst`
+   load it (it reads the file only to decide whether to ask), an
+   empty answer keeps the current key, and the `postinst`
    clears the `debconf` answer after writing the file.
 
 7. Values derived from settings are not settings. For example,
@@ -102,7 +111,9 @@ the old stack keeps running until the `postinst` restart, and an
 upgrade costs one drain and one restart.
 
 The `postinst` also runs `daemon-reload` before the restart, which
-the default snippets do but `--no-start` drops.
+the default snippets do but `--no-start` drops. Without it, on
+upgrade, the restart would use the old unit files still loaded in
+`systemd`'s memory.
 
 `--no-start` also drops (3) in the `debhelper` we build with (13.23,
 from bookworm-backports). So the `prerm` stops `mlab-node.target` on
@@ -167,7 +178,9 @@ whether the `postinst` writes this file:
 The file enables the daily `unattended-upgrade` run and allows two
 origins: the distribution's security updates and the `mlab-node` APT
 repository. `apt` merges the allowed origins across files, so the file
-adds to the host's configuration and does not replace it. Answering no
+adds to the host's configuration and does not replace it. The file
+spells out the distribution's security origins, so security updates
+are covered even where the host's default list was trimmed. Answering no
 deletes the file, and nothing else in the `apt` configuration changes.
 
 An upgrade `mlab-node` package installed via `unattended-upgrades` way

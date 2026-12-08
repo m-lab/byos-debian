@@ -1,19 +1,15 @@
+# See docs/design/lifecycle.md and docs/design/privsep.md in
+# https://github.com/m-lab/byos-debian.
+
 [Unit]
 Description=M-Lab uuid-annotator (network/geo annotations)
 Documentation=https://github.com/m-lab/byos-debian
 PartOf=mlab-node.target
-# Bound to the registration gate: stopped when the registration goes stale,
-# started again (by mlab-node.target) once it is valid.
 BindsTo=mlab-node-register-ready.service
 After=mlab-node-register-ready.service
-# Soft dependency on ndt-server: the annotator connects to ndt-server's
-# tcpinfo .../events/sock, but must not be torn down if ndt-server restarts.
+# Soft dependency: see docs/design/lifecycle.md (Socket Wait).
 Wants=mlab-node-ndt-server.service
 After=mlab-node-ndt-server.service
-# Start heartbeat (which is bound to this unit) whenever this unit becomes
-# active. mlab-node.target upholds heartbeat too, but its attempt is dropped
-# when it collides with a stop job of this unit ("systemctl stop"), and
-# nothing would retry it once this unit is back.
 Upholds=mlab-node-heartbeat.service
 
 [Service]
@@ -21,7 +17,6 @@ Type=exec
 EnvironmentFile=/usr/share/mlab-node/static.env
 EnvironmentFile=/etc/mlab-node/node.env
 Environment=GOOGLE_APPLICATION_CREDENTIALS=/run/mlab-node/registration/private/gcs-credentials.json
-# Wait for ndt-server's events socket, and clear any stale annotator socket.
 ExecStartPre=/usr/libexec/mlab-node/wait-socket /run/mlab-node/sockets/ndt/events/sock
 ExecStartPre=/bin/rm -f /run/mlab-node/sockets/ndt/uuid-annotator/sock
 ExecStart=/usr/libexec/mlab-node/uuid-annotator \
@@ -35,20 +30,15 @@ ExecStart=/usr/libexec/mlab-node/uuid-annotator \
   -siteinfo.url=file:///run/mlab-node/registration/shared/annotation.json \
   -asname.url=file:///usr/share/mlab-node/asnames.ipinfo.csv \
   -hostname=@/run/mlab-node/registration/shared/hostname
-# Start-up window: the unit only counts as active (and heartbeat, bound to
-# it, only starts) once the process has survived this long. If it exits
-# first, the start fails and Restart= tries again.
 ExecStartPost=/bin/sleep 10
 Restart=always
 RestartSec=5
 
-# --- privilege separation ---
 User=mlab-node
 Group=mlab-node
 SupplementaryGroups=mlab-node-event-socket
 UMask=0002
 
-# --- hardening ---
 ReadWritePaths=/var/spool/mlab-node/ndt/annotation2 \
   /run/mlab-node/sockets/ndt/uuid-annotator
 NoNewPrivileges=yes
@@ -70,8 +60,6 @@ LockPersonality=yes
 MemoryDenyWriteExecute=yes
 RemoveIPC=yes
 CapabilityBoundingSet=
-# AF_NETLINK is required to enumerate the host's local addresses (the annotator
-# reads them via netlink to annotate the server side of each measurement).
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
 SystemCallFilter=@system-service
 SystemCallErrorNumber=EPERM

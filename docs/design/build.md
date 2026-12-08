@@ -31,8 +31,8 @@ not shipped in the package but come from a component's repository:
 - each component's `generate-schemas` tool, used at build time (see
   Schemas below);
 
-- the AS-names CSV that `uuid-annotator` reads, taken from the
-  pinned `uuid-annotator` tag.
+- the AS-names CSV that `uuid-annotator` reads through
+  `-asname.url`, taken from the pinned `uuid-annotator` tag.
 
 `scamper` is the exception: it is C, and we build it from
 source. We use the exact tarball that `traceroute-caller` vendors at
@@ -89,7 +89,12 @@ CSV) is listed in `debian/mlab-node.install`.
 The build also generates the `mlab_node_package_info` metric from
 the version being built, and `node_exporter` exports it. Because
 the build writes it, the metric cannot drift from the package
-version.
+version. `node_exporter` reads it through its textfile collector.
+
+The M-Lab release binaries are already stripped (linked with
+`-s -w`), but `scamper` and the upstream `node_exporter` release are
+not, so the build strips them. It does not build a `dbgsym` package,
+because nothing would consume it.
 
 We build on Debian bookworm, both in CI and in Cloud Build. The
 package depends on the `libc6` version it was built against, so
@@ -99,7 +104,8 @@ satisfiable on every newer one.
 We take `debhelper` from bookworm-backports (13.23 today), because
 bookworm's 13.11.4 does not handle units under `/usr/lib/systemd/system`:
 `dh_installsystemd` would silently not enable the target. Support
-for units below `/usr` arrived in 13.11.6.
+for units below `/usr` arrived in 13.11.6, but `debian/control`
+requires 13.14, the oldest version we have seen working.
 
 We use `debhelper` compat 13, where `dh_installsysusers` is not part
 of the default sequence (it is from compat 14). So `debian/rules`
@@ -110,28 +116,29 @@ runs it explicitly, right after `dh_install`.
 The package is published to three Artifact Registry APT repositories,
 following the M-Lab project tiers:
 
-| Trigger                     |                  Version |      Repository |
-|-----------------------------|--------------------------|-----------------|
-| published GitHub release    | the tag, without the `v` | `mlab-autojoin` |
-| push to `main`              | `X~dev.<run>.g<sha>`     |  `mlab-staging` |
-| manual dispatch, any branch | `X~dev.<run>.g<sha>`     |  `mlab-sandbox` |
+| Trigger                     |              Version |      Repository |
+|-----------------------------|----------------------|-----------------|
+| published GitHub release    |                  `X` | `mlab-autojoin` |
+| push to `main`              | `N~dev.<run>.g<sha>` |  `mlab-staging` |
+| manual dispatch, any branch | `N~dev.<run>.g<sha>` |  `mlab-sandbox` |
 
-Here `X` is the top version in `debian/changelog`. A published release
-also attaches the `.deb` to the GitHub release.
+Here `X` is the top entry of `debian/changelog`. A release build uses
+the changelog as committed, and fails unless `X` equals the tag without
+the `v` and the entry is not `UNRELEASED`. So the entry is written
+before tagging. A published release also attaches the `.deb` to the
+GitHub release.
 
-**TODO(bassosimone)**: the top version in `debian/changelog` is the
-last release, so snapshots built after a release sort before it
-(`1.1.1~dev.N` is less than `1.1.1`). They still upgrade to the next
-release. PR #43 bases snapshots on the next patch version instead,
-and makes release builds use the committed changelog entry, which must
-match the tag. Update this section when it merges.
+`N` is the version after the last release: `X` itself while the entry
+is `UNRELEASED`, otherwise the next patch version (`1.2.0` gives
+`1.2.1`). So snapshots sort above the last release and below the
+next one.
 
 Only a published release reaches production. Pushing a tag alone
 publishes nothing, and staging follows `main`.
 
-Cloud Build builds a branch under test as `X~wip.<build>` and installs
+Cloud Build builds a branch under test as `N~wip.<build>` and installs
 it directly on the sandbox VM, without going through APT. `~wip`
-sorts after `~dev` and before `X`, so the VM's periodic upgrade from
+sorts after `~dev` and before `N`, so the VM's periodic upgrade from
 the `mlab-sandbox` repository does not replace the branch under
 test. On the other VMs, Cloud Build does not install its build, and the
 VM follows its project's repository.

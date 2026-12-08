@@ -1,11 +1,7 @@
 #!/bin/sh
-set -e
+# See docs/design/packaging.md and docs/design/architecture.md.
 
-# Debconf answers (asked by debian/mlab-node.config) are written to the
-# configuration files below. They are generated, not conffiles: the postinst
-# edits them, which Debian policy forbids for conffiles. Each edit only
-# replaces the KEY=value lines it owns, so comments, operator edits and any
-# extra settings (e.g. a PROJECT override) survive.
+set -e
 . /usr/share/debconf/confmodule
 
 TEMPLATE_DIR=/usr/share/mlab-node/templates
@@ -49,10 +45,6 @@ if [ "$1" = "configure" ]; then
         set_env "${pair#*:}" "$RET" "$ENV_FILE"
     done
 
-    # The max transmit rate is neither asked nor stored: write-maxrate-env
-    # derives it from UPLINK each time the stack starts. Drop what earlier
-    # builds left behind: the debconf answer, and the node.env assignment
-    # (with the comment the template gave it), which would now be ignored.
     db_unregister mlab-node/interface-maxrate || true
     if grep -q '^[[:space:]]*INTERFACE_MAXRATE=' "$ENV_FILE"; then
         tmp=$(mktemp "$ENV_FILE.XXXXXX")
@@ -64,22 +56,12 @@ if [ "$1" = "configure" ]; then
         rm -f "$tmp"
     fi
 
-    # An empty answer means "keep the existing key" (the config script never
-    # loads the key into debconf). Clear it once written: debconf is not the
-    # place to keep a secret.
     db_get mlab-node/api-key
     if [ -n "$RET" ]; then
         set_env API_KEY "$RET" "$KEY_FILE"
         db_set mlab-node/api-key ""
     fi
 
-    # Unattended upgrades: one apt.conf snippet turns the periodic
-    # unattended-upgrade run on and adds the origins to upgrade from, on top
-    # of whatever /etc/apt/apt.conf.d/50unattended-upgrades already allows
-    # (Origins-Pattern is a list; apt.conf lists accumulate across files). The
-    # distribution security patterns are spelled out so security updates are
-    # covered even where the default list was trimmed. Answering "no" only
-    # removes this snippet; nothing else in the apt configuration is touched.
     db_get mlab-node/unattended-upgrades
     if [ "$RET" = "true" ]; then
         cat > "$APT_CONF" <<'APTCONF'
@@ -126,22 +108,11 @@ mlab-node: run "dpkg-reconfigure mlab-node", or edit /etc/mlab-node/node.env
 mlab-node: and /etc/mlab-node/api-key.env, then "systemctl start mlab-node.target".
 MSG
     elif [ -d /run/systemd/system ]; then
-        # The configuration is complete: (re)start the stack so it runs with
-        # the values just written and, on upgrade, the new binaries and unit
-        # files. Every component is PartOf=mlab-node.target, so restarting
-        # the target cycles the whole stack; on a first install restart is
-        # just start. The explicit daemon-reload mirrors dh_installsystemd's
-        # own restart-after-upgrade snippet: debhelper 13.31 defers reload to
-        # a dpkg file trigger that only fires after postinst, so without it
-        # the restart would use the stale in-memory units.
         systemctl --system daemon-reload >/dev/null || true
-        # --no-block: queue the restart and return, instead of holding dpkg
-        # for the minutes the stack can take to come up (register-ready gates
-        # every service on a registration retry loop). Startup failures land
-        # in the journal, not the apt transcript. systemctl is called directly
-        # because deb-systemd-invoke cannot forward --no-block; the
-        # policy-rc.d layer it provides matters in chroots, which the
-        # /run/systemd/system guard already excludes.
+        # See docs/design/packaging.md (Start Policy).
+        # systemctl is called directly because deb-systemd-invoke cannot
+        # forward --no-block; the policy-rc.d layer it provides matters in
+        # chroots, which the /run/systemd/system guard already excludes.
         systemctl --no-block restart mlab-node.target >/dev/null || true
     fi
 fi

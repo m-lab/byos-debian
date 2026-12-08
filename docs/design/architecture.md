@@ -57,7 +57,9 @@ and installed at `/usr/lib/systemd/system`:
   spool. Also answers annotation lookups from `traceroute-caller`.
 
 - `mlab-node-uuidprefix.service`: once per boot, writes the server
-  UUID prefix (used by the NDT server) to the `/run` directory.
+  UUID prefix (used by the NDT server) to the `/run` directory. The
+  prefix is derived from the boot time (`btime` in `/proc/stat`), which
+  only changes across reboots, so once per boot is enough.
 
 - `mlab-node.target`: manages the whole node lifecycle.
 
@@ -109,6 +111,15 @@ which specific binaries to download from upstream.
 The [.build/stage-binaries.sh](../../.build/stage-binaries.sh) script
 downloads the binaries specified in `components.env` and builds
 `scamper` from its source tarball.
+
+## FHS Compliance
+
+We use `/run` for data that does not need to persist across a reboot.
+
+We use `/var/lib` for Let's Encrypt data (as opposed to `/var/cache`)
+because the semantics of `/var/cache` is that the admin can wipe
+it freely. However, Let's Encrypt has rate limits. Thus, wiping its
+data may cause the node to stop working as intended.
 
 ## IPC
 
@@ -330,6 +341,11 @@ The package installs the following static data:
 ## System Configuration
 
 - `/usr/lib/modules-load.d/mlab-node.conf`: loads `tcp_bbr` at boot.
+  `mlab-node-bbr.service` also runs `modprobe tcp_bbr`, because
+  `modules-load.d` only takes effect at boot, so a fresh install would
+  lack the module until the next reboot. Also, `modprobe` fails if the
+  kernel cannot provide the module, and `ndt-server` (which `Requires=`
+  `mlab-node-bbr.service`) does not start.
 
 - `/usr/lib/sysctl.d/90-mlab-node.conf`: makes BBR (with `fq`) the
   default congestion control for the whole host.

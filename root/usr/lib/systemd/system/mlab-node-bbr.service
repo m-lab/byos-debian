@@ -1,11 +1,11 @@
+# See docs/design/architecture.md and docs/design/privsep.md in
+# https://github.com/m-lab/byos-debian.
+
 [Unit]
 Description=Ensure tcp_bbr kernel module is loaded for ndt-server
 Documentation=https://github.com/m-lab/byos-debian
 PartOf=mlab-node.target
 After=systemd-modules-load.service
-# modprobe both loads the module (covering a fresh install before the next
-# reboot) and fails loudly if the kernel cannot provide it. modules-load.d
-# also loads it at boot.
 
 [Service]
 Type=oneshot

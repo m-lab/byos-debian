@@ -1,13 +1,12 @@
+# See docs/design/lifecycle.md and docs/design/privsep.md in
+# https://github.com/m-lab/byos-debian.
+
 [Unit]
 Description=M-Lab node registration (Autojoin API)
 Documentation=https://github.com/m-lab/byos-debian
 PartOf=mlab-node.target
 After=network-online.target
 Wants=network-online.target
-# Like a container in a pod, register-node restarts on its own and never gives
-# up: it exits on any registration error (API or network down), so a start
-# limit would turn a transient outage into a permanent one. The other
-# components keep running across its restarts.
 StartLimitIntervalSec=0
 
 [Service]
@@ -34,7 +33,6 @@ ExecStart=/usr/libexec/mlab-node/autojoin-register \
 Restart=always
 RestartSec=10
 
-# --- hardening ---
 User=mlab-node
 Group=mlab-node
 ReadWritePaths=/run/mlab-node/registration

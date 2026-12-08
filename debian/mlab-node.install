@@ -1,9 +1,5 @@
-# Everything else (config, scripts, systemd units, html) ships from root/,
-# copied wholesale by debian/rules' override_dh_auto_install. Only the
-# generated build output — not tracked, not part of root/ — is listed here.
+# See docs/design/build.md (Components, Package Build).
 
-# Component binaries (staged by .build/stage-binaries.sh from the pins in
-# .build/components.env).
 binaries/ndt-server                     usr/libexec/mlab-node
 binaries/heartbeat                      usr/libexec/mlab-node
 binaries/uuid-annotator                 usr/libexec/mlab-node
@@ -13,6 +9,4 @@ binaries/scamper                        usr/libexec/mlab-node
 binaries/autojoin-register              usr/libexec/mlab-node
 binaries/node-exporter                  usr/libexec/mlab-node
 
-# IPInfo AS-names CSV (from the uuid-annotator repo), read by the
-# uuid-annotator via -asname.url.
 binaries/asnames.ipinfo.csv             usr/share/mlab-node
