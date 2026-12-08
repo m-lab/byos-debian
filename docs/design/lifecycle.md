@@ -295,7 +295,7 @@ The 100s is the M-Lab k8s termination grace period:
 
 - 30s for running tests;
 
-- 60s for Pusher uploads.
+- 60s for Pusher and Jostler uploads.
 
 **TODO(bassosimone)**: here `heartbeat` does not need the 10s,
 so the 100s may be longer than needed.
