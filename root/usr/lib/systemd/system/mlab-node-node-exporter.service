@@ -1,3 +1,6 @@
+# See docs/design/privsep.md and docs/design/build.md in
+# https://github.com/m-lab/byos-debian.
+
 [Unit]
 Description=Prometheus node exporter for the M-Lab node
 Documentation=https://github.com/m-lab/byos-debian
@@ -7,9 +10,6 @@ Wants=network-online.target
 
 [Service]
 Type=exec
-# Runs natively on the host, so the default rootfs (/) is correct and no
-# --path.rootfs indirection is needed. The textfile collector exports the
-# package version (mlab_node_package_info) from the file debian/rules generates.
 ExecStart=/usr/libexec/mlab-node/node-exporter \
   --web.listen-address=:9995 \
   --collector.disable-defaults \
@@ -26,11 +26,6 @@ ExecStart=/usr/libexec/mlab-node/node-exporter \
 Restart=always
 RestartSec=5
 
-# --- hardening ---
-# node-exporter shares nothing with the rest of the stack and needs no state, so
-# it runs under an ephemeral DynamicUser. It only reads world-readable /proc and
-# /sys, so it needs no capabilities and no write access. ProtectProc= is left at
-# its default: the collectors read system-wide /proc files.
 DynamicUser=yes
 NoNewPrivileges=yes
 ProtectSystem=strict
@@ -47,9 +42,6 @@ RestrictSUIDSGID=yes
 LockPersonality=yes
 MemoryDenyWriteExecute=yes
 CapabilityBoundingSet=
-# AF_NETLINK is required by the netdev collector, which reads the interface
-# statistics over netlink; without it the collector fails and no node_network_*
-# metric is exported.
 RestrictAddressFamilies=AF_INET AF_INET6 AF_NETLINK
 SystemCallFilter=@system-service
 SystemCallErrorNumber=EPERM

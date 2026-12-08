@@ -1,9 +1,5 @@
 #!/bin/sh
-# Wait for one or more unix sockets to appear before starting. `After=` only
-# guarantees the producing service's process has started, not that it has
-# created its socket; this closes that race for the tcpinfo/ipservice sockets.
-# All sockets are watched in the same loop, so the timeout is a single 60s
-# budget rather than 60s per socket.
+# See docs/design/lifecycle.md in https://github.com/m-lab/byos-debian.
 set -eu
 
 [ $# -ge 1 ] || { echo "usage: wait-socket SOCKET_PATH..." >&2; exit 2; }

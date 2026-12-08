@@ -1,22 +1,14 @@
 #!/bin/sh
-# Gate the data-plane services on a valid registration. Runs from
-# mlab-node-register-ready.service in two steps:
+# See docs/design/lifecycle.md in https://github.com/m-lab/byos-debian.
 #
-#   wait   block until register-node reports a successful registration, then
-#          export what the components need from it (write-registration-env).
-#   watch  keep running while the registration stays fresh; exit non-zero
-#          once register-node has not refreshed it for REGISTRATION_MAX_AGE_SEC.
+# Implements the registration gate described there. Unlike the sketch in that
+# document, we do not trust the wall clock, which may step (e.g., NTP on a
+# machine without an RTC). We only compare mtimes for equality and measure age
+# on the monotonic clock, from when we last saw the mtime change.
 #
-# register-node rewrites its output files on every successful registration
-# (about hourly), so the hostname file's mtime changing is the sign of life.
-# Its /ready endpoint cannot be used for that: it turns true on the first
-# success and never goes back.
-#
-# Staleness is measured on the monotonic clock, from the moment a change of
-# mtime was last observed, and mtimes are only compared for equality. Wall
-# clock steps (NTP on a machine without an RTC) therefore cannot make a fresh
-# registration look old. The price is that the timer starts when `watch`
-# starts, not at the registration's true age.
+# Because of this choice, the timer starts when `watch` starts, not at the
+# registration's true age. In practice `wait` has just accepted a fresh
+# registration, so the two are close.
 set -eu
 
 READY_URL="${REGISTRATION_READY_URL:-http://localhost:8001/ready}"

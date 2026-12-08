@@ -1,14 +1,8 @@
+# See docs/design/lifecycle.md in https://github.com/m-lab/byos-debian.
+
 [Unit]
 Description=M-Lab BYOS node measurement stack
 Documentation=https://github.com/m-lab/byos-debian
-# The target is the single handle for the whole stack. Starting it pulls in
-# every component; stopping it stops them all (each component is PartOf= this
-# target). Upholds= makes it play the kubelet's role:
-# while the target is up, any component found inactive or failed is started
-# again, e.g. after one of its oneshot prerequisites failed. Together with
-# Restart=always on each component this gives pod semantics: components
-# restart individually and indefinitely, and never take each other down. The
-# one exception is heartbeat, which is bound to the measurement components.
 Upholds=mlab-node-register.service
 Upholds=mlab-node-ndt-server.service
 Upholds=mlab-node-heartbeat.service

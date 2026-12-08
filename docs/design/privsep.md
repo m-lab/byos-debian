@@ -209,7 +209,8 @@ Defined in [debian/mlab-node.tmpfiles](../../debian/mlab-node.tmpfiles):
      `MemoryDenyWriteExecute=no` (see Known Limitations); no
      `PrivateDevices=`.
 
-   - `uuid-annotator`: adds `AF_NETLINK`.
+   - `uuid-annotator`: adds `AF_NETLINK` (to enumerate the host's local
+     addresses, used to annotate the server side of each measurement).
 
    - `node-exporter`: adds `AF_NETLINK` (netdev collector); no
      `ProtectProc=`, since its collectors read system-wide `/proc` files;

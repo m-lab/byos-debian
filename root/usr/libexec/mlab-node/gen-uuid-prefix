@@ -1,7 +1,7 @@
 #!/bin/sh
-# Generate the ndt-server UUID prefix from the kernel boot time and hostname.
-# Runs once per boot (btime only changes across reboots). Mirrors the prefix
-# scheme the upstream ndt-server deployments use.
+# See docs/design/architecture.md in https://github.com/m-lab/byos-debian.
+#
+# Mirrors the prefix scheme the upstream ndt-server deployments use.
 set -eu
 
 prefix_file="/run/mlab-node/uuid.prefix"

@@ -1,20 +1,16 @@
+# See docs/design/lifecycle.md and docs/design/privsep.md in
+# https://github.com/m-lab/byos-debian.
+
 [Unit]
 Description=M-Lab traceroute-caller (runs scamper traceroutes)
 Documentation=https://github.com/m-lab/byos-debian
 PartOf=mlab-node.target
 Requires=mlab-node-metadata.service
-# Bound to the registration gate: stopped when the registration goes stale,
-# started again (by mlab-node.target) once it is valid.
 BindsTo=mlab-node-register-ready.service
 After=mlab-node-register-ready.service mlab-node-metadata.service
-# traceroute-caller connects to ndt-server's .../events/sock: order after it and
-# wait for the socket in ExecStartPre.
+# Soft dependency: see docs/design/lifecycle.md (Socket Wait).
 Wants=mlab-node-ndt-server.service
 After=mlab-node-ndt-server.service
-# Start heartbeat (which is bound to this unit) whenever this unit becomes
-# active. mlab-node.target upholds heartbeat too, but its attempt is dropped
-# when it collides with a stop job of this unit ("systemctl stop"), and
-# nothing would retry it once this unit is back.
 Upholds=mlab-node-heartbeat.service
 
 [Service]
@@ -38,21 +34,14 @@ ExecStart=/usr/libexec/mlab-node/traceroute-caller \
   -anonymize.ip=none \
   -scamper.trace-type=regular \
   -output.format=json
-# Start-up window: the unit only counts as active (and heartbeat, bound to
-# it, only starts) once the process has survived this long. If it exits
-# first, the start fails and Restart= tries again.
 ExecStartPost=/bin/sleep 10
 Restart=always
 RestartSec=5
 
-# --- privilege separation ---
 User=mlab-node-ndt
 Group=mlab-node-ndt
 UMask=0002
 
-# --- hardening ---
-# scamper needs raw sockets to send/receive probes; the child inherits the
-# ambient capability from traceroute-caller.
 AmbientCapabilities=CAP_NET_RAW
 CapabilityBoundingSet=CAP_NET_RAW
 ReadWritePaths=/var/spool/mlab-node/ndt/hopannotation2 \
@@ -72,7 +61,6 @@ RestrictNamespaces=yes
 RestrictRealtime=yes
 RestrictSUIDSGID=yes
 LockPersonality=yes
-# Relaxed for the bundled scamper C binary.
 MemoryDenyWriteExecute=no
 RemoveIPC=yes
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK AF_PACKET

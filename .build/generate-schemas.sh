@@ -1,4 +1,5 @@
 #!/bin/bash
+# See docs/design/build.md.
 set -euo pipefail
 
 if [ "$#" -ne 1 ]; then

@@ -1,22 +1,18 @@
+# See docs/design/lifecycle.md and docs/design/privsep.md in
+# https://github.com/m-lab/byos-debian.
+
 [Unit]
 Description=M-Lab jostler (archives results to GCS)
 Documentation=https://github.com/m-lab/byos-debian
 PartOf=mlab-node.target
-# Bound to the registration gate: stopped when the registration goes stale,
-# started again (by mlab-node.target) once it is valid.
 BindsTo=mlab-node-register-ready.service
 After=mlab-node-register-ready.service
-# Start heartbeat (which is bound to this unit) whenever this unit becomes
-# active. mlab-node.target upholds heartbeat too, but its attempt is dropped
-# when it collides with a stop job of this unit ("systemctl stop"), and
-# nothing would retry it once this unit is back.
 Upholds=mlab-node-heartbeat.service
 
 [Service]
 Type=exec
 EnvironmentFile=/usr/share/mlab-node/static.env
 EnvironmentFile=/etc/mlab-node/node.env
-# ORGANIZATION, derived from the registration by register-ready.
 EnvironmentFile=/run/mlab-node/metadata/registration.env
 Environment=GOOGLE_APPLICATION_CREDENTIALS=/run/mlab-node/registration/private/gcs-credentials.json
 ExecStart=/usr/libexec/mlab-node/jostler \
@@ -42,14 +38,10 @@ ExecStart=/usr/libexec/mlab-node/jostler \
   -upload-schema=false \
   -verbose \
   -prometheusx.listen-address=:9991
-# Start-up window: the unit only counts as active (and heartbeat, bound to
-# it, only starts) once the process has survived this long. If it exits
-# first, the start fails and Restart= tries again.
 ExecStartPost=/bin/sleep 10
 Restart=always
 RestartSec=5
 
-# --- hardening ---
 User=mlab-node
 Group=mlab-node
 SupplementaryGroups=mlab-node-ndt

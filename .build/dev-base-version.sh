@@ -1,12 +1,8 @@
 #!/bin/bash
+# Prints `N`, the base version of development builds.
 #
-# Prints the version that development builds (the CI's "~dev" snapshots and
-# Cloud Build's "~wip" builds) append their suffix to, so they sort above the
-# last release and below the next one. Run it from the source tree.
-#
-# If the top entry of debian/changelog is UNRELEASED, it names the next
-# release and its version is used as is. Otherwise the top entry is the last
-# release, and the next patch version is used: 1.2.0 gives 1.2.1.
+# See docs/design/build.md for the definition of `N` and additional context.
+
 set -euo pipefail
 
 version="$(dpkg-parsechangelog -SVersion)"

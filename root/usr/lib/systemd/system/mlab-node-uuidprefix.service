@@ -1,15 +1,16 @@
+# See docs/design/architecture.md and docs/design/privsep.md in
+# https://github.com/m-lab/byos-debian.
+
 [Unit]
 Description=Generate ndt-server UUID prefix from boot time
 Documentation=https://github.com/m-lab/byos-debian
 PartOf=mlab-node.target
-# Runs once per boot; btime (from /proc/stat) only changes across reboots.
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/libexec/mlab-node/gen-uuid-prefix
 
-# --- hardening ---
 ReadWritePaths=/run/mlab-node
 NoNewPrivileges=yes
 ProtectSystem=strict

@@ -1,36 +1,32 @@
+# See docs/design/lifecycle.md and docs/design/privsep.md in
+# https://github.com/m-lab/byos-debian.
+
 [Unit]
 Description=M-Lab ndt-server (NDT7 measurement service)
 Documentation=https://github.com/m-lab/byos-debian
 PartOf=mlab-node.target
-# Start ordering / gating:
-#   register-ready  -> registration succeeded
-#   uuidprefix/bbr  -> prerequisites generated/loaded
 Requires=mlab-node-uuidprefix.service mlab-node-bbr.service
-# Bound to the registration gate: stopped when the registration goes stale,
-# started again (by mlab-node.target) once it is valid.
 BindsTo=mlab-node-register-ready.service
 After=mlab-node-register-ready.service mlab-node-uuidprefix.service mlab-node-bbr.service
-# Start heartbeat (which is bound to this unit) whenever this unit becomes
-# active. mlab-node.target upholds heartbeat too, but its attempt is dropped
-# when it collides with a stop job of this unit ("systemctl stop"), and
-# nothing would retry it once this unit is back.
 Upholds=mlab-node-heartbeat.service
 
 [Service]
 Type=exec
 EnvironmentFile=/etc/mlab-node/node.env
-# ORGANIZATION, derived from the registration by register-ready.
 EnvironmentFile=/run/mlab-node/metadata/registration.env
-# INTERFACE_MAXRATE, derived from UPLINK by the ExecStartPre below. Listed
-# after node.env so it wins over a leftover assignment there. Optional ("-"):
-# the file does not exist yet when the environment is loaded for ExecStartPre.
+
+# Listed after node.env so it wins over a leftover INTERFACE_MAXRATE there.
+# Optional ("-"): the file does not exist yet when the environment is loaded
+# for ExecStartPre.
 EnvironmentFile=-/run/mlab-node/maxrate.env
-# "+": run as root, outside this unit's sandbox, to write under /run/mlab-node.
-# An unusable UPLINK fails here, so the reason is in this unit's journal and
-# ndt-server is not started.
+
+# UX/DX: We want an unusable `UPLINK` to fail here and the reason to appear
+# inside this unit's journal. However, this unit has a sandbox and this script
+# needs to write outside the sandbox. So, we use `+` to run as root.
 ExecStartPre=+/usr/libexec/mlab-node/write-maxrate-env
-# Clear any stale tcpinfo socket left by a previous instance before binding.
+
 ExecStartPre=/bin/rm -f /run/mlab-node/sockets/ndt/events/sock
+
 ExecStart=/usr/libexec/mlab-node/ndt-server \
   -uuid-prefix-file=/run/mlab-node/uuid.prefix \
   -datadir=/var/spool/mlab-node/ndt \
@@ -57,35 +53,21 @@ ExecStart=/usr/libexec/mlab-node/ndt-server \
   -token.machine=@/run/mlab-node/registration/shared/hostname \
   -token.verify-key=/usr/share/mlab-node/locate/verify.pub \
   -ndt7.token.required=true
-# Start-up window: the unit only counts as active (and heartbeat, bound to
-# it, only starts) once the process has survived this long. If it exits
-# first, the start fails and Restart= tries again.
 ExecStartPost=/bin/sleep 10
 Restart=always
 RestartSec=5
 
-# Graceful (lame-duck) stop. ndt-server's signal protocol is two SIGTERMs.
-# The first flips /health (127.0.0.1:8000) to 500; heartbeat notices within
-# 10s and reports score 0, so Locate stops directing new clients here. The
-# second exits the server. ExecStop sends the first and waits out the drain
-# window; when it returns, systemd delivers its regular KillSignal (SIGTERM)
-# as the second, and the server exits cleanly with in-flight tests finished.
-# The window mirrors the k8s platform's 100s termination grace period (10s
-# heartbeat notice + 30s Locate propagation + 60s max test length). Do not
-# send the second SIGTERM from the script: ndt-server closes its signal
-# channel after the second, so a third could panic the exiting process.
+# Graceful (lame-duck) stop. See docs/design/lifecycle.md.
+#
+# CAVEAT: Do not send the second SIGTERM from the script: ndt-server closes its
+# signal channel after the second; a third SIGTERM could panic it.
 ExecStop=/bin/sh -c 'kill -s TERM "$MAINPID"; sleep 100'
-# Bounds each stop phase (ExecStop above, then the SIGTERM kill phase)
-# separately; must exceed the 100s drain or systemd would SIGKILL mid-drain.
 TimeoutStopSec=130
 
-# --- privilege separation ---
 User=mlab-node-ndt
 Group=mlab-node-ndt
 UMask=0002
 
-# --- hardening ---
-# Bind the privileged ports 80/443 without running as root.
 AmbientCapabilities=CAP_NET_BIND_SERVICE
 CapabilityBoundingSet=CAP_NET_BIND_SERVICE
 ReadWritePaths=/var/spool/mlab-node/ndt/ndt5 \
@@ -109,7 +91,6 @@ RestrictSUIDSGID=yes
 LockPersonality=yes
 MemoryDenyWriteExecute=yes
 RemoveIPC=yes
-# AF_NETLINK is required by -txcontroller to read the interface transmit rate.
 RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
 SystemCallFilter=@system-service
 SystemCallErrorNumber=EPERM

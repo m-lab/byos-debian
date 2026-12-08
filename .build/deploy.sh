@@ -1,4 +1,5 @@
 #!/bin/bash
+# See docs/design/build.md.
 #
 # Deploys the mlab-node Debian package to the autonode-deb test VM. Expects
 # the .deb built by the preceding Cloud Build step in dist/ (see
@@ -34,11 +35,6 @@ fi
 DEB_PATH=$(ls dist/mlab-node_*_amd64.deb)
 echo "Deploying ${DEB_PATH} to ${VM_NAME} in ${PROJECT} (${VM_ZONE})"
 
-# Only sandbox installs the .deb built from the branch under test. Elsewhere
-# the VM follows the project's APT repository: the install below makes sure
-# the package is there, and the VM's upgrade timer (terraform-support) brings
-# it to each new snapshot. Installing the "~wip" build there would stop that,
-# since it sorts above every "~dev" snapshot.
 INSTALL_BUILT_DEB=false
 if [ "${PROJECT}" = "mlab-sandbox" ]; then
   INSTALL_BUILT_DEB=true
@@ -53,20 +49,21 @@ gcloud --project "${PROJECT}" compute ssh --zone "${VM_ZONE}" \
   --tunnel-through-iap "autonode@${VM_NAME}" <<EOF
     set -euo pipefail
 
-    # Install/upgrade the package. --allow-downgrades because Cloud Build
-    # version stamps are unique but not monotonic. Noninteractive: the
-    # package asks its configuration through debconf, and without a
-    # terminal debconf would otherwise fall back to reading answers from
-    # stdin, i.e. from the rest of this script. The defaults it takes are
-    # overwritten below.
     sudo apt-get update
 
     # Make sure the package is installed, from the APT repository that
     # terraform-support adds to the VM. --no-upgrade makes this a no-op once
     # the package is there, whatever its version.
+    #
+    # Noninteractive: the package asks its configuration through debconf, and
+    # without a terminal debconf would otherwise fall back to reading answers
+    # from stdin, i.e. from the rest of this script. The defaults it takes are
+    # overwritten below.
     sudo env DEBIAN_FRONTEND=noninteractive \
       apt-get install -y --no-upgrade mlab-node
 
+    # --allow-downgrades because Cloud Build version stamps are unique but not
+    # monotonic.
     if [ "${INSTALL_BUILT_DEB}" = "true" ]; then
       sudo env DEBIAN_FRONTEND=noninteractive \
         apt-get install -y --allow-downgrades ~/mlab-node.deb
@@ -79,8 +76,6 @@ gcloud --project "${PROJECT}" compute ssh --zone "${VM_ZONE}" \
 
     # Write the node configuration. PROJECT/LOCATE_URL/AUTH_URL override the
     # package defaults in /usr/share/mlab-node/static.env, which point at production.
-    # NOTE: -upload-schema stays false (the package default): schema uploads
-    # are manual and intentional, never part of an automated deployment.
     sudo tee /etc/mlab-node/node.env >/dev/null <<EOC
 IATA=${IATA}
 PROBABILITY=${PROBABILITY}

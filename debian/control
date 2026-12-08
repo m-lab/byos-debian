@@ -1,3 +1,5 @@
+# See docs/design/packaging.md for details about the dependencies versions.
+
 Source: mlab-node
 Section: net
 Priority: optional
@@ -23,9 +25,6 @@ Depends:
  curl,
  iproute2,
  kmod,
-# The newest unit directive in use is Upholds= (systemd 249); an older systemd
-# ignores it and the stack would never start. Raise this when a unit starts
-# using a newer directive.
  systemd (>= 249),
  unattended-upgrades,
 Description: M-Lab BYOS node measurement stack

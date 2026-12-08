@@ -149,7 +149,10 @@ This is the meaning of the directives:
 
 - `Upholds=mlab-node-heartbeat.service`: as in `SUPERVISED`,
   make sure that `heartbeat` is up when `u` is up, provided that
-  all the other `u` that also uphold are up.
+  all the other `u` that also uphold are up. `mlab-node.target`
+  also upholds `heartbeat`, but its start attempt is dropped when
+  it collides with a stop job of `u` (e.g., `systemctl stop`), and
+  nothing retries it once `u` is back.
 
 - `ExecStartPost=/bin/sleep 10`: `u` becomes active only after
   running for 10s. So a `u` that crashes at start-up never becomes
@@ -174,12 +177,46 @@ The script checks every second until every socket exists. If they do
 not appear within 60s, it fails, so the service fails to start and
 `SUPERVISED` starts it again later.
 
+The service that creates a socket unconditionally removes any stale
+socket left by a previous run before binding:
+
+```
+[Service]
+ExecStartPre=/bin/rm -f SOCKET
+```
+
+This is safe because `systemd` serializes the jobs of a unit: a new
+start only runs after the previous stop has completed, so no running
+instance of the service still owns `SOCKET`.
+
+The client services also depend on the service that creates the socket, but only
+through a soft dependency:
+
+```
+[Unit]
+Wants=SERVER.service
+After=SERVER.service
+```
+
+Starting the service also starts `SERVER.service`, and `After=` orders
+the start. Unlike `Requires=` or `BindsTo=`, `Wants=` does not stop or
+restart the service when `SERVER.service` stops or restarts. So, for
+example, restarting `ndt-server` does not take down `uuid-annotator` or
+`traceroute-caller`, which both use its events socket.
+
 ## Registration Gate
 
 `register` refreshes the node's registration with the Autojoin API about
 every hour. After 3h without one, the Autojoin API drops the node's DNS
 record. `register-ready` is active while the last registration is less
-than 2h old. This section explains how we implement this.
+than 2h old, because after 2h the storage token has expired. This
+section explains how we implement this.
+
+`register` exits on any registration error (e.g., the API or the network
+is down), so it must never stop being restarted.
+`mlab-node-register.service` sets `StartLimitIntervalSec=0` to make
+sure of this. The other components keep running while `register`
+restarts.
 
 A minimal `mlab-node-register-ready.service` contains these directives:
 
@@ -212,7 +249,10 @@ have already been discussed. The novel parts are:
 
 The `mlab-node-register-restart.service` is also simple. It boils down
 to `systemctl --no-block try-restart mlab-node-register.service`. The
-`try-restart` only has effect if the unit is running.
+`try-restart` only has effect if the unit is running. Its purpose is
+to handle a `register` that is alive but hung, which would never
+refresh the registration. When `register` is crash-looping instead,
+this changes nothing, since `register` restarts on its own.
 
 The `registration-gate` script is morally equivalent to the
 following simplified implementation:

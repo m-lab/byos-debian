@@ -1,8 +1,7 @@
 #!/bin/bash
+# See docs/design/build.md.
 #
 # Uploads .debs to a project's mlab-node Artifact Registry APT repository.
-# Artifact Registry rejects a version that already exists; that is treated as
-# success so re-running a failed publish job is harmless.
 set -euo pipefail
 
 USAGE="$0 <project> <deb>..."
