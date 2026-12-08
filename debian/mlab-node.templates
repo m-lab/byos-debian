@@ -82,7 +82,21 @@ Description: Install security updates and mlab-node upgrades automatically?
  M-Lab APT repository is configured in the APT sources). The stack is
  restarted gracefully after an mlab-node upgrade.
  .
+ If you decline, you must keep mlab-node up to date yourself, or M-Lab
+ may revoke your API key.
+ .
  The settings are written to /etc/apt/apt.conf.d/52mlab-node-unattended-upgrades.
+
+Template: mlab-node/configured
+Type: note
+Description: M-Lab node configured
+ To change these settings later, run:
+ .
+   dpkg-reconfigure mlab-node
+ .
+ Or edit /etc/mlab-node/node.env and then run:
+ .
+   systemctl restart mlab-node.target
 
 Template: mlab-node/invalid-value
 Type: error

@@ -110,14 +110,35 @@ fi
 
 #DEBHELPER#
 
-db_stop
-
+missing=""
+show_hint=0
 if [ "$1" = "configure" ]; then
-    missing=""
     for key in IATA PROBABILITY INTERFACE_NAME UPLINK IPV4 TYPE; do
         [ -n "$(env_value "$key" "$ENV_FILE")" ] || missing="$missing $key"
     done
     [ -n "$(env_value API_KEY "$KEY_FILE")" ] || missing="$missing API_KEY"
+
+    # On a fresh install ($2, the previously configured version, is empty)
+    # with a complete configuration, end with a note the operator has to
+    # acknowledge, saying how to change the answers later. Not on upgrades or
+    # dpkg-reconfigure, which would repeat it every time. Where the frontend
+    # does not show it (noninteractive), the same text is printed below.
+    if [ -z "$missing" ] && [ -z "$2" ]; then
+        db_input high mlab-node/configured || show_hint=1
+        db_go || true
+    fi
+fi
+
+db_stop
+
+if [ "$1" = "configure" ]; then
+    if [ "$show_hint" = 1 ]; then
+        cat >&2 <<MSG
+mlab-node: configured. To change these settings later, run
+mlab-node: "dpkg-reconfigure mlab-node", or edit /etc/mlab-node/node.env and
+mlab-node: run "systemctl restart mlab-node.target".
+MSG
+    fi
 
     if [ -n "$missing" ]; then
         cat >&2 <<MSG
