@@ -441,7 +441,10 @@ The `mlab-node` services use the following external services:
 
    - used by `mlab-node-register-ready.service`
 
-   - **TODO(bassosimone)**: should this port be public?
+   - **TODO(bassosimone)**: the port should not be public. The unit
+     passes `-healthcheck-addr=:8001`, which listens on all interfaces,
+     while the default (`localhost:8001`) is what we want. This is a
+     bug to be fixed.
 
 - 9990
 
@@ -482,5 +485,7 @@ The `mlab-node` services use the following external services:
 `mlab-node-register.service` announces ports 9990-9995 to the Autojoin
 API (`-ports`).
 
-**TODO(bassosimone)**: document where M-Lab's Prometheus scrapes from, so
-that operators can write firewall rules for ports 9990-9995.
+**TODO(bassosimone)**: we should probably document that M-Lab's
+Prometheus scrapes from GCP, so that operators can restrict ports
+9990-9995 to Google's published Cloud IP ranges. A fixed scraper
+address would be hard to change across many operators.
