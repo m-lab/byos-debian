@@ -1,5 +1,10 @@
-mlab-node (1.1.2) UNRELEASED; urgency=medium
+mlab-node (1.1.2) unstable; urgency=medium
 
+  * fix: locate/verify.pub is not a conffile (#33)
+  * fix: move uuid.prefix to /run (#36)
+  * fix(scamper): disable zlib linking (#39)
+  * feat: ship static schemas (#40)
+  * feat: export the package version as a Prometheus metric (#42)
   * Warn in the unattended-upgrades question that M-Lab may revoke the API
     key of a node whose operator declines and does not keep mlab-node up to
     date manually.
