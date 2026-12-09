@@ -228,5 +228,5 @@ Defined in [debian/mlab-node.tmpfiles](../../debian/mlab-node.tmpfiles):
 
 ## Known Limitations
 
-- The API key is passed on the command line of `heartbeat` and
-  `register` (`-api-key=${API_KEY}`, `-key=${API_KEY}`).
+- The API key is passed on the command line of `register`
+  (`-key=${API_KEY}`).
