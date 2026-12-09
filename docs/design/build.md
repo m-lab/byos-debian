@@ -23,7 +23,7 @@ release. There are two reasons for this:
 `.build/components.env` pins each component to a tag and a sha256, and
 the build fails if a download does not match. So the package version
 fully determines which binaries a node runs, and bumping a component
-is a one-line change that is easy to review.
+is a one-file change that is easy to review.
 
 The build also downloads, with the same pinning, two things that are
 not shipped in the package but come from a component's repository:
