@@ -4,16 +4,13 @@
 
 - we use MUST, SHOULD, MAY, etc. as in RFC 2119
 
-## WIP Warning
+## Context
 
-- this document is a work in progress: it only specifies what is written
-  below; topics it does not cover have no convention yet
+- agents SHOULD read the index of the relevant docs/ directory
+  (design, maintainer, operator) before starting a task
 
-- for topics not covered here, follow the existing code and ask
-  the maintainers instead of inventing a convention
-
-- specifically, the toplevel README.md file is out of scope
-  for now and MUST NOT be changed
+- for topics this file does not cover, follow the existing code and
+  ask the maintainers instead of inventing a convention
 
 ## Writing Style
 
@@ -23,6 +20,20 @@
   existing text to adding new text
 
 - when writing new text, wrap lines longer than ~80 characters
+
+- a `<!-- keep in sync with ... -->` comment marks text copied
+  elsewhere: agents MUST update the other side when changing it
+
+## README
+
+- the toplevel README.md is a landing page: it says what the package
+  is and links to the docs directories
+
+- it MUST NOT hold design or procedures, except for a quick start
+  that MAY repeat the commands in docs/operator/installing.md
+
+- agents MUST update it when adding, removing, or renaming a docs/
+  subdirectory
 
 ## Design Documents
 
