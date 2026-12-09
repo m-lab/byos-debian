@@ -205,8 +205,7 @@ Defined in [debian/mlab-node.tmpfiles](../../debian/mlab-node.tmpfiles):
    - `ndt-server`: adds `AF_NETLINK` (to read the interface transmit rate);
      no `PrivateDevices=`.
 
-   - `traceroute-caller`: adds `AF_NETLINK` and `AF_PACKET`;
-     `MemoryDenyWriteExecute=no` (see Known Limitations); no
+   - `traceroute-caller`: adds `AF_NETLINK` and `AF_PACKET`; no
      `PrivateDevices=`.
 
    - `uuid-annotator`: adds `AF_NETLINK` (to enumerate the host's local
@@ -231,7 +230,3 @@ Defined in [debian/mlab-node.tmpfiles](../../debian/mlab-node.tmpfiles):
 
 - The API key is passed on the command line of `heartbeat` and
   `register` (`-api-key=${API_KEY}`, `-key=${API_KEY}`).
-
-- `mlab-node-traceroute-caller.service` sets `MemoryDenyWriteExecute=no`,
-  so the unit that parses replies from arbitrary hosts has no W^X
-  protection but that looks unnecessary.
