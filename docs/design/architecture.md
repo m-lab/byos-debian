@@ -446,7 +446,10 @@ The `mlab-node` services use the following external services:
 
 ## Ports
 
-- 80, 443 (public)
+Ports reachable from outside the host. Loopback endpoints are listed
+under [IPC](#ipc).
+
+- 80, 443
 
    - owned by `mlab-node-ndt-server.service`: ndt7 tests
 
@@ -457,18 +460,6 @@ The `mlab-node` services use the following external services:
       - `mlab-node-heartbeat.service`: checks that the ports accept
         connections (on `localhost`) and reports score 0 to the Locate
         API otherwise
-
-- 8001
-
-   - owned by `mlab-node-register.service`: registration health
-     check (`/ready`)
-
-   - used by `mlab-node-register-ready.service`
-
-   - **TODO(bassosimone)**: the port should not be public. The unit
-     passes `-healthcheck-addr=:8001`, which listens on all interfaces,
-     while the default (`localhost:8001`) is what we want. This is a
-     bug to be fixed.
 
 - 9990
 

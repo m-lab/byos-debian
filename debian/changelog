@@ -3,6 +3,8 @@ mlab-node (1.1.3) UNRELEASED; urgency=medium
   * Add the mlab-node(7) manual page. It lists the files and commands
     operators use most and points to the BYOS overview and to the operator
     documentation.
+  * Serve the registration health check on localhost only. It listened on
+    all interfaces, but only the local registration gate uses it.
 
  -- Measurement Lab <support@measurementlab.net>  Wed, 09 Dec 2026 00:00:00 +0000
 
