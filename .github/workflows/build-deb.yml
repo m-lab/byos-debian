@@ -48,11 +48,11 @@ jobs:
             version="$(dpkg-parsechangelog -SVersion)"
             distribution="$(dpkg-parsechangelog -SDistribution)"
             if [ "${version}" != "${TAG#v}" ]; then
-              echo "::error::debian/changelog is at ${version}, but the release tag is ${TAG}."
+              echo "::error::debian/changelog is at ${version}, but the release tag is ${TAG}. See docs/maintainer/releasing.md."
               exit 1
             fi
             if [ "${distribution}" = "UNRELEASED" ]; then
-              echo "::error::The ${version} entry in debian/changelog is still UNRELEASED; release it with dch -r before tagging."
+              echo "::error::The ${version} entry in debian/changelog is still UNRELEASED. See docs/maintainer/releasing.md."
               exit 1
             fi
           else

@@ -255,7 +255,8 @@ refresh the registration. When `register` is crash-looping instead,
 this changes nothing, since `register` restarts on its own.
 
 The `registration-gate` script is morally equivalent to the
-following simplified implementation:
+following simplified implementation (the script refines it, e.g.,
+it does not trust the wall clock; see its comments):
 
 ```bash
 max_age=7200

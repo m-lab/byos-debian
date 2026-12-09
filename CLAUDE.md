@@ -1,6 +1,6 @@
 # Agent Instructions
 
-- explains development, testing, documentation and QA conventions
+- this file explains development, testing, documentation and QA conventions
 
 - we use MUST, SHOULD, MAY, etc. as in RFC 2119
 
@@ -19,34 +19,75 @@
 
 - documentation and comments MUST be written in simple technical English
 
+- when changing documentation (including this file), prefer refining
+  existing text to adding new text
+
 - when writing new text, wrap lines longer than ~80 characters
 
 ## Design Documents
 
 - the [docs/design](docs/design) directory contains living design documents
 
-- they SHOULD explain the design (what and why), not mirror the code
+- they SHOULD explain the design (what and why) in its simplest form,
+  not mirror the code: the code MAY refine it (e.g., optimizations,
+  robustness) without changing its contract, and code comments
+  document such refinements
 
 - agents MUST curate design documents when authoring changes
 
 - agents MUST check whether human changes require design document changes
 
 - agents MUST edit design documents in place so that they describe the current
-  system, instead of appending dated updates or notes about what changed
+  design, instead of appending dated updates or notes about what changed
+
+- agents MUST keep the docs/design/README.md index in sync when adding,
+  removing, or renaming a design document
+
+## Maintainer Documentation
+
+- the docs/maintainer directory explains how to perform maintenance
+  tasks (build, bump a component, release, test deploy)
+
+- it MUST be written as short bullet points in simple technical
+  English, one task per section
+
+- it SHOULD link to docs/design for the why, instead of repeating it
+
+- it MAY restate a design fact as an instruction or consequence, but
+  MUST NOT repeat its reasons: those live in docs/design
+
+- agents MUST update it when a change alters a maintenance procedure
+
+- agents MUST keep the docs/maintainer/README.md index in sync when
+  adding, removing, or renaming a file
 
 ## Comments
 
-- design rationale belongs in docs/design; code comments explain
-  implementation choices and local, tricky details
+- design rationale belongs in docs/design and procedures belong in
+  docs/maintainer; code comments explain implementation choices and
+  local, tricky details, and link to those documents instead of
+  repeating them
 
 - when trimming comments in a file, add one reference at the top,
   e.g. `See docs/design/packaging.md.`; in files installed on the
   node, also name the repository, e.g. `See docs/design/packaging.md
   in https://github.com/m-lab/byos-debian.`
 
-- trimming MUST NOT lose facts: when a fact is not in the design
-  documents, do not move it; list it for the maintainers, with a
-  suggested place
+- trimming MUST NOT lose facts: when a fact is not in docs/design or
+  docs/maintainer, do not move it; list it for the maintainers, with
+  a suggested place
 
 - agents MUST NOT change comments that contradict the design documents;
-  they MUST report them to the maintainers
+  they MUST report them to the maintainers (a comment explaining how the
+  code refines the design is not a contradiction)
+
+## Commits and Pull Requests
+
+- commit messages and PR descriptions MUST be written in simple
+  technical English, and SHOULD be short
+
+- they SHOULD motivate the change, so that a reviewer knows why
+  the code has been changed
+
+- a change to the built package MUST update `debian/changelog`, as
+  explained in [docs/maintainer/releasing.md](docs/maintainer/releasing.md)
