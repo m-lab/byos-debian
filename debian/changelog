@@ -1,3 +1,11 @@
+mlab-node (1.1.3) UNRELEASED; urgency=medium
+
+  * Add the mlab-node(7) manual page. It lists the files and commands
+    operators use most and points to the BYOS overview and to the operator
+    documentation.
+
+ -- Measurement Lab <support@measurementlab.net>  Wed, 09 Dec 2026 00:00:00 +0000
+
 mlab-node (1.1.2) unstable; urgency=medium
 
   * fix: locate/verify.pub is not a conffile (#33)

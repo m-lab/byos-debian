@@ -77,6 +77,7 @@ jobs:
       # (unattended upgrades on) or the config script's guesses. The max rate
       # is not a setting: run the helper that derives it at stack start
       # against the installed configuration (70% of a 10g uplink).
+      # man -w fails unless the manual page is where man looks for it.
       - name: Install smoke test
         run: |
           echo "mlab-node mlab-node/iata string oma" | debconf-set-selections
@@ -92,6 +93,7 @@ jobs:
           test "$(stat -c %a /etc/mlab-node/api-key.env)" = 600
           apt-config dump | grep -q 'Unattended-Upgrade::Origins-Pattern:: "origin=mlab-node,label=mlab-node";'
           sed -n '/^[A-Z]/p' /etc/mlab-node/node.env
+          man -w mlab-node
 
       - name: Collect artifacts
         run: mkdir -p dist && mv ../mlab-node_* dist/
