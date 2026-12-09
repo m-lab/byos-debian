@@ -61,21 +61,41 @@
 - agents MUST keep the docs/maintainer/README.md index in sync when
   adding, removing, or renaming a file
 
+## Operator Documentation
+
+- the docs/operator directory explains how to install, configure,
+  upgrade, and operate a node
+
+- the Maintainer Documentation rules apply to it, with these exceptions:
+
+  - its readers are outside M-Lab, so it MUST NOT describe M-Lab
+    internals (test VMs, Cloud Build, staging and sandbox, CI)
+
+  - registration, eligibility, and hardware and network requirements
+    live in the [BYOS overview](https://www.measurementlab.net/kb/byos-overview/):
+    it MUST link to that page instead of repeating them
+
+  - it MAY assume that readers know apt, systemctl, and journalctl
+
 ## Comments
 
 - design rationale belongs in docs/design and procedures belong in
-  docs/maintainer; code comments explain implementation choices and
-  local, tricky details, and link to those documents instead of
-  repeating them
+  docs/maintainer or docs/operator; code comments explain
+  implementation choices and local, tricky details, and link to
+  those documents instead of repeating them
+
+- text shown to operators on the node (config file templates,
+  debconf templates, messages) is interface, not comments: it MAY
+  repeat docs/operator, and agents MUST keep the two consistent
 
 - when trimming comments in a file, add one reference at the top,
   e.g. `See docs/design/packaging.md.`; in files installed on the
   node, also name the repository, e.g. `See docs/design/packaging.md
   in https://github.com/m-lab/byos-debian.`
 
-- trimming MUST NOT lose facts: when a fact is not in docs/design or
-  docs/maintainer, do not move it; list it for the maintainers, with
-  a suggested place
+- trimming MUST NOT lose facts: when a fact is not in docs/design,
+  docs/maintainer, or docs/operator, do not move it; list it for
+  the maintainers, with a suggested place
 
 - agents MUST NOT change comments that contradict the design documents;
   they MUST report them to the maintainers (a comment explaining how the

@@ -85,7 +85,12 @@ contains the scripts implemented in this repository:
 - `write-metadata`: run by `mlab-node-metadata.service`.
 
 - `write-registration-env`: export values derived from the
-  registration as an environment file.
+  registration as an environment file. Today that is
+  `ORGANIZATION`, which jostler (GCS path) and ndt-server
+  (metrics label) need. There is no organization setting: the
+  organization is a property of the API key on the Autojoin side,
+  and the node learns it from the hostname it is registered under
+  (`<service>-<site>-<machine>.<org>.<project>.measurement-lab.org`).
 
 Additionally installed binaries:
 

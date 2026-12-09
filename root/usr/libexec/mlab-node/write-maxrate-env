@@ -3,10 +3,7 @@
 # https://github.com/m-lab/byos-debian.
 
 # Derive ndt-server's max transmit rate (-txcontroller.max-rate, bit/s) from
-# UPLINK and export it as an EnvironmentFile. Above this rate ndt-server
-# refuses new tests so the ones already running are not affected by
-# congestion on the uplink. The headroom left for them is 30% of the uplink,
-# but never more than 3 Gbit/s: 1g -> 700m, 10g -> 7g, 40g -> 37g.
+# UPLINK and export it as an EnvironmentFile.
 set -eu
 
 OUT=/run/mlab-node/maxrate.env

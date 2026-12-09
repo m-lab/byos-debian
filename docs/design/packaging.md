@@ -60,7 +60,12 @@ properties:
 
 7. Values derived from settings are not settings. For example,
    `write-maxrate-env` derives the max transmit rate from `UPLINK`
-   each time `ndt-server` starts.
+   each time `ndt-server` starts. Above this rate the node is close
+   to saturating its uplink, so `ndt-server` refuses new tests: a new
+   test would compete with the running ones, and all of them would
+   measure less than the path allows. The rate is 70% of the uplink
+   up to 10g, and the uplink less 3 Gbit/s above that (1g gives
+   700 Mbit/s, 10g gives 7 Gbit/s, 40g gives 37 Gbit/s).
 
 8. An incomplete configuration does not fail the installation. The
    `postinst` does not start the stack and lists the missing keys. This
@@ -190,12 +195,7 @@ Unlike the configuration files, here `debconf` is the source of truth.
 The `postinst` rewrites the `52mlab-node-unattended-upgrades` file
 from the `debconf` answer on every `configure`, so also on every
 upgrade. Operator edits to the file are lost, and a file the
-operator deleted comes back.
-
-**TODO(bassosimone)**: the file's header says that edits are lost on
-reconfigure, which understates this. Options: write the file only when
-missing or when the answer changes; use `ucf`; or keep the behavior and
-fix the header.
+operator deleted comes back. The file's header says so.
 
 ## Upgrade Migrations
 

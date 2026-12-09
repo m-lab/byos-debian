@@ -65,8 +65,9 @@ if [ "$1" = "configure" ]; then
     db_get mlab-node/unattended-upgrades
     if [ "$RET" = "true" ]; then
         cat > "$APT_CONF" <<'APTCONF'
-// Managed by the mlab-node package; edits are lost on reconfigure. Answer
-// "no" to "dpkg-reconfigure mlab-node" to remove it.
+// Managed by the mlab-node package: rewritten on every upgrade and
+// reconfigure, and recreated if deleted, so edits are lost. Answer "no"
+// to "dpkg-reconfigure mlab-node" to remove it.
 //
 // Runs unattended-upgrade daily (apt-daily-upgrade.timer) for the
 // distribution's security updates and the mlab-node package.
