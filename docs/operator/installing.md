@@ -21,6 +21,8 @@ This file explains how to install the package on a new node. See
 
 ## Adding the APT Repository
 
+<!-- keep in sync with README.md, "Quick Start" -->
+
 ```sh
 sudo install -d -m 0755 /etc/apt/keyrings
 sudo curl -fsSL https://us-central1-apt.pkg.dev/doc/repo-signing-key.gpg \
@@ -77,6 +79,8 @@ sudo apt install mlab-node
   to answer again
 
 ## Installing Unattended
+
+<!-- keep in sync with README.md, "Quick Start" -->
 
 - preseed the answers, then install without questions:
 
