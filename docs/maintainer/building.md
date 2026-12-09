@@ -39,6 +39,13 @@ dpkg-buildpackage -us -uc -b
   lintian --fail-on error ../mlab-node_*.changes
   ```
 
+- after changing the manual page, check that `man` renders it
+  without warnings (no output means no warnings):
+
+  ```sh
+  man --warnings -l root/usr/share/man/man7/mlab-node.7 >/dev/null
+  ```
+
 - downloads are cached under `binaries/.downloads/`, so a rebuild
   only fetches what changed
 

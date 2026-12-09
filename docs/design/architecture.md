@@ -343,6 +343,9 @@ The package installs the following static data:
 - `/usr/share/mlab-node/templates/`: templates for the config
   files created in `/etc` by the postinst.
 
+- `/usr/share/man/man7/mlab-node.7.gz`: manual page pointing
+  operators to the documentation (compressed at build time).
+
 ## System Configuration
 
 - `/usr/lib/modules-load.d/mlab-node.conf`: loads `tcp_bbr` at boot.

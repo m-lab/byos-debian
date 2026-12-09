@@ -1,0 +1,76 @@
+.\" Section 7 because the package installs no mlab-node command.
+.\" This page is interface shown to operators: keep it consistent
+.\" with docs/operator, which holds the details.
+.Dd December 9, 2026
+.Dt MLAB-NODE 7
+.Os
+.Sh NAME
+.Nm mlab-node
+.Nd M-Lab BYOS node measurement stack
+.Sh DESCRIPTION
+The
+.Nm
+package runs an M-Lab Bring Your Own Server (BYOS) node.
+It installs ndt-server and its sidecar services (registration,
+heartbeat, uuid-annotator, jostler, traceroute-caller, and a
+Prometheus node exporter) as systemd units grouped by
+.Pa mlab-node.target .
+.Pp
+The package installs no commands.
+Manage the node with
+.Xr systemctl 1 ,
+.Xr journalctl 1 ,
+and
+.Xr dpkg-reconfigure 8 .
+.Pp
+Read the BYOS overview before installing: it explains registration,
+eligibility, and requirements.
+The operator documentation explains how to install, configure,
+upgrade, and operate the package.
+See
+.Sx SEE ALSO .
+.Sh FILES
+.Bl -tag -width Ds
+.It Pa /etc/mlab-node/node.env
+The node settings.
+.It Pa /etc/mlab-node/api-key.env
+The API key that M-Lab sends after registration.
+.It Pa /etc/apt/apt.conf.d/52mlab-node-unattended-upgrades
+Enables automatic upgrades of
+.Nm ,
+if requested at install time.
+Managed by the package: edits are lost.
+.El
+.Sh EXAMPLES
+Check the state of the node:
+.Bd -literal -offset indent
+systemctl status mlab-node.target
+.Ed
+.Pp
+Follow the ndt-server logs:
+.Bd -literal -offset indent
+journalctl -u mlab-node-ndt-server -f
+.Ed
+.Pp
+Change the settings by answering the installation questions again:
+.Bd -literal -offset indent
+sudo dpkg-reconfigure mlab-node
+.Ed
+.Pp
+Restart the node after editing
+.Pa /etc/mlab-node/node.env
+by hand:
+.Bd -literal -offset indent
+sudo systemctl restart mlab-node.target
+.Ed
+.Sh SEE ALSO
+.Xr journalctl 1 ,
+.Xr systemctl 1 ,
+.Xr dpkg-reconfigure 8 ,
+.Xr unattended-upgrade 8
+.Bl -tag -width Ds
+.It BYOS overview
+.Lk https://www.measurementlab.net/kb/byos-overview/
+.It Operator documentation
+.Lk https://github.com/m-lab/byos-debian/tree/main/docs/operator
+.El

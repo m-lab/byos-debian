@@ -85,8 +85,9 @@
   those documents instead of repeating them
 
 - text shown to operators on the node (config file templates,
-  debconf templates, messages) is interface, not comments: it MAY
-  repeat docs/operator, and agents MUST keep the two consistent
+  debconf templates, messages, the mlab-node(7) manual page) is
+  interface, not comments: it MAY repeat docs/operator, and agents
+  MUST keep the two consistent
 
 - when trimming comments in a file, add one reference at the top,
   e.g. `See docs/design/packaging.md.`; in files installed on the
