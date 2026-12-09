@@ -16,3 +16,6 @@ documents only explain the `mlab-node` package.
 - [upgrading](upgrading.md): getting new versions of the package
 
 - [operating](operating.md): checking and controlling a running node
+
+- [files](files.md): the directories and files the package owns, and
+  removing the package
