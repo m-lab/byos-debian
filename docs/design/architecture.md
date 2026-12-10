@@ -446,6 +446,9 @@ The `mlab-node` services use the following external services:
 
 ## Ports
 
+<!-- keep in sync with m-lab/measurementlab.net
+src/content/kb/byos-overview.md, "Firewall" -->
+
 Ports reachable from outside the host. Loopback endpoints are listed
 under [IPC](#ipc).
 
