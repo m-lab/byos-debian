@@ -83,8 +83,12 @@
     internals (test VMs, Cloud Build, staging and sandbox, CI)
 
   - registration, eligibility, and hardware and network requirements
-    live in the [BYOS overview](https://www.measurementlab.net/kb/byos-overview/):
-    it MUST link to that page instead of repeating them
+    live in the [BYOS overview](https://www.measurementlab.net/kb/byos-overview/)
+    (source: `src/content/kb/byos-overview.md` in m-lab/measurementlab.net):
+    it MUST link to that page instead of repeating them, except for
+    requirements an operator needs while installing or configuring
+    (e.g., the OS, the uplink minimum), which it MAY copy with a
+    `keep in sync` comment
 
   - it MAY assume that readers know apt, systemctl, and journalctl
 

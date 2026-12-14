@@ -14,6 +14,9 @@ This file explains how to install the package on a new node. See
 
 - check that the machine meets the requirements in the same page
 
+<!-- keep in sync with m-lab/measurementlab.net
+src/content/kb/byos-overview.md, "Operating System" -->
+
 - the package needs an amd64 machine running Debian 12 (bookworm)
   or newer
 
@@ -21,7 +24,9 @@ This file explains how to install the package on a new node. See
 
 ## Adding the APT Repository
 
-<!-- keep in sync with README.md, "Quick Start" -->
+<!-- keep in sync with README.md, "Quick Start", and with
+m-lab/measurementlab.net src/content/kb/byos-overview.md,
+"Software Deployment" -->
 
 ```sh
 sudo install -d -m 0755 /etc/apt/keyrings
@@ -64,11 +69,11 @@ sudo apt install mlab-node
 | `mlab-node/type`                | `TYPE`           | `virtual` or `physical`, as detected    |
 | `mlab-node/unattended-upgrades` | none             | `true`                                  |
 
-- the settings are explained under "Environment Variable Reference"
-  in the [BYOS overview](https://www.measurementlab.net/kb/byos-overview/),
-  except for the last question, which enables unattended upgrades
+- the settings are explained in [configuring](configuring.md#settings),
+  except for the last question, which enables unattended upgrades:
+  see [upgrading](upgrading.md)
 
-- there is no organization question, unlike in that page: see
+- there is no organization question: see
   [configuring](configuring.md#derived-values)
 
 - once every required setting has a value, the installer starts
