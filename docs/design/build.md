@@ -99,7 +99,8 @@ because nothing would consume it.
 We build on Debian bookworm, both in CI and in Cloud Build. The
 package depends on the `libc6` version it was built against, so
 building on the oldest supported distribution keeps that dependency
-satisfiable on every newer one.
+satisfiable on every newer one. CI installs the built package on
+bookworm to check this.
 
 We take `debhelper` from bookworm-backports (13.23 today), because
 bookworm's 13.11.4 does not handle units under `/usr/lib/systemd/system`:

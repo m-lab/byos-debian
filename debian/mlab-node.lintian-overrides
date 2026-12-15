@@ -2,7 +2,6 @@
 # cgo); this is how upstream builds and ships them.
 statically-linked-binary [usr/libexec/mlab-node/*]
 
-# The postinst calls "systemctl --no-block restart". deb-systemd-invoke
-# does not accept --no-block. Without --no-block, dpkg waits until the
-# stack starts, and this can take minutes.
+# The postinst calls systemctl directly: see the comment above the
+# call in debian/mlab-node.postinst.
 maintainer-script-calls-systemctl [postinst:*]
