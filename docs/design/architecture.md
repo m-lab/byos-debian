@@ -73,6 +73,10 @@ contains the scripts implemented in this repository:
 
 - `gen-uuid-prefix`: run by `mlab-node-uuidprefix.service`.
 
+- `import-autonode-data`: optional script that the admin may run while
+  [migrating](../operator/migrating.md) from Docker Compose, to move
+  the results not yet uploaded into the spool.
+
 - `registration-gate`: run by `mlab-node-register-ready.service` to
   determine whether there is an active registration.
 
