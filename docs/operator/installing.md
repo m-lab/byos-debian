@@ -17,10 +17,10 @@ This file explains how to install the package on a new node. See
 <!-- keep in sync with m-lab/measurementlab.net
 src/content/kb/byos-overview.md, "Operating System" -->
 
-- the package needs an amd64 machine running Debian 12 (bookworm)
-  or newer
-
-- TODO(bassosimone): list the Ubuntu releases we have tested
+- the package needs an amd64 machine running Ubuntu 24.04 or newer,
+  Debian 12 (bookworm) or newer, or another Debian derivative with a
+  C library at least as recent as bookworm's (see
+  [build](../design/build.md#package-build))
 
 ## Adding the APT Repository
 

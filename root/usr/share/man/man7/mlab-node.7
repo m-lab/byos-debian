@@ -1,7 +1,7 @@
 .\" Section 7 because the package installs no mlab-node command.
 .\" This page is interface shown to operators: keep it consistent
 .\" with docs/operator, which holds the details.
-.Dd December 9, 2026
+.Dd December 15, 2026
 .Dt MLAB-NODE 7
 .Os
 .Sh NAME
@@ -49,7 +49,7 @@ systemctl status mlab-node.target
 .Pp
 Follow the ndt-server logs:
 .Bd -literal -offset indent
-journalctl -u mlab-node-ndt-server -f
+sudo journalctl -u mlab-node-ndt-server -f
 .Ed
 .Pp
 Change the settings by answering the installation questions again:

@@ -118,8 +118,8 @@ cannot set them in `node.env`.
 
   - `UPLINK` less 3 Gbit/s, above 10g (e.g., 40g gives 37 Gbit/s)
 
-  - to check it: `cat /run/mlab-node/maxrate.env`
+  - to check it: `sudo cat /run/mlab-node/maxrate.env`
 
 - the organization, which the node learns from its registration
 
-  - to check it: `cat /run/mlab-node/metadata/registration.env`
+  - to check it: `sudo cat /run/mlab-node/metadata/registration.env`

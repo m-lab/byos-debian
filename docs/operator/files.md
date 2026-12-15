@@ -25,7 +25,7 @@ permissions.
   - files are deleted after upload, so the directory stays small
     while uploads work
 
-  - if it grows, check `journalctl -u mlab-node-jostler`
+  - if it grows, check `sudo journalctl -u mlab-node-jostler`
 
   - to check its size: `sudo du -sh /var/spool/mlab-node`
 

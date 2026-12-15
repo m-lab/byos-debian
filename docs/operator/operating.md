@@ -9,7 +9,7 @@ stop, and restart.
 ```sh
 systemctl status mlab-node.target
 systemctl list-dependencies mlab-node.target
-journalctl -u mlab-node-ndt-server -f
+sudo journalctl -u mlab-node-ndt-server -f
 ```
 
 - every service is a `mlab-node-*.service` unit, e.g.
@@ -45,7 +45,7 @@ The stack recovers on its own: you do not need to restart it.
   up only after running for 10 seconds
 
 - at start, the services wait for the first successful registration,
-  with no time limit: check `journalctl -u mlab-node-register`
+  with no time limit: check `sudo journalctl -u mlab-node-register`
 
 - if the registration is not refreshed for 2 hours (e.g., M-Lab's
   servers are unreachable), ndt-server, heartbeat, uuid-annotator,
