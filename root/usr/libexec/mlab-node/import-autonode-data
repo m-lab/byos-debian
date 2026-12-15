@@ -1,0 +1,52 @@
+#!/bin/sh
+
+# Moves the results that an autonode (Docker Compose) checkout has not
+# uploaded yet into the mlab-node spool.
+#
+# See docs/operator/migrating.md in https://github.com/m-lab/byos-debian.
+#
+# TODO(bassosimone): remove after 2028-01-11.
+
+set -eu
+
+[ "$#" -eq 1 ] || { echo "usage: $0 AUTONODE_DIR" >&2; exit 2; }
+
+src="$1/resultsdir/ndt"
+dst=/var/spool/mlab-node/ndt
+
+# 1. Refuse a directory that does not look like an autonode checkout.
+for f in "$1/.git" "$1/docker-compose.yml" "$1/env" "$src"; do
+	if [ ! -e "$f" ]; then
+		echo "$0: $f: not found: is $1 an autonode checkout?" >&2
+		exit 1
+	fi
+done
+
+# 2. Refuse while the `mlab-node` package is not serving yet.
+if ! systemctl is-active --quiet mlab-node-ndt-server.service; then
+	echo "$0: mlab-node-ndt-server is not running:" \
+		"stop Docker Compose and check the node first" >&2
+	exit 1
+fi
+
+# 3. Move each data type with the owner and the date-directory mode. Use `mv`
+# such that moving the data is idempotent.
+for dt in annotation2 hopannotation2 ndt7 scamper2; do
+	[ -d "$src/$dt" ] || continue
+	case $dt in
+	annotation2) owner=mlab-node mode=0755 ;;
+	*) owner=mlab-node-ndt mode=0775 ;;
+	esac
+	(cd "$src/$dt" && find . -mindepth 1 -type d) | while IFS= read -r d; do
+		install -v -d -o "$owner" -g "$owner" -m "$mode" "$dst/$dt/$d"
+	done
+	(cd "$src/$dt" && find . -type f) | while IFS= read -r f; do
+		chown "$owner:$owner" "$src/$dt/$f"
+		mv -v -n "$src/$dt/$f" "$dst/$dt/$f"
+	done
+done
+
+# 4. Report what is left for diagnostic purposes.
+left=$(find "$src" -type f | wc -l)
+echo "$0: files left in $src: $left"
+[ "$left" -le 0 ]

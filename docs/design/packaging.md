@@ -231,6 +231,13 @@ We should remove migrations once they have been released for
 more than one year. This policy assumes that operators will
 answer "yes" to using `unattended-upgrades`.
 
+## Migrating from Docker Compose
+
+The package ships `/usr/libexec/mlab-node/import-autonode-data`,
+which moves the results that Docker Compose has not uploaded yet
+into the spool, so that the package uploads them. Admins may run it
+once; see [migrating](../operator/migrating.md).
+
 ## systemd Version
 
 The package depends on `systemd (>= 249)`, because the newest

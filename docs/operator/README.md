@@ -10,6 +10,9 @@ documents only explain the `mlab-node` package.
 
 - [installing](installing.md): installing and configuring a new node
 
+- [migrating](migrating.md): replacing the Docker Compose setup
+  with the package
+
 - [configuring](configuring.md): changing the configuration of an
   installed node
 
