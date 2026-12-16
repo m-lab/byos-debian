@@ -67,6 +67,8 @@ Otherwise, read the [operator documentation](docs/operator/README.md).
 
 ## Documentation
 
+<!-- keep in sync with docs/README.md -->
+
 - *operators*: read the [BYOS overview](https://www.measurementlab.net/kb/byos-overview/)
   first, then the [operator documentation](docs/operator/README.md);
   on an installed node, see `man 7 mlab-node`
